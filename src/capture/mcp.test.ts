@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Store } from '../engine/store.ts';
 import { citations } from './cite.ts';
-import { handle, instructions, relayReply, respond } from './mcp.ts';
+import { handle, instructions, relayReply, respond, workingDir } from './mcp.ts';
 
 const fb = { session: 's', harness: 'claude', cwd: '/c', root: '/c', repo: 'c', transcript: null };
 
@@ -21,6 +21,14 @@ describe('mcp', () => {
       id: null,
       error: { code: -32700 },
     });
+  });
+
+  it('falls back to $PWD when its working directory was deleted', () => {
+    const gone = () => {
+      throw new Error('ENOENT: process.cwd failed');
+    };
+    expect(workingDir(gone, { PWD: '/repo/.worktrees/x' })).toBe('/repo/.worktrees/x');
+    expect(workingDir(() => '/here', { PWD: '/elsewhere' })).toBe('/here');
   });
 
   it('lists take, settle, owed, and show', () => {

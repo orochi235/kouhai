@@ -264,6 +264,21 @@ const PARSE_ERROR = JSON.stringify({
   error: { code: -32700, message: 'Parse error' },
 });
 
+/**
+ * This process's working directory, or `$PWD` when the directory was deleted under it: the relay
+ * starts in the session's directory, often a worktree removed while the session runs on.
+ */
+export function workingDir(
+  cwd: () => string = process.cwd,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  try {
+    return cwd();
+  } catch {
+    return env.PWD ?? '/';
+  }
+}
+
 /** One JSON-RPC line in, its reply out (null for a notification), against the code on disk now. */
 export function respond(store: Store, line: string): string | null {
   let msg: Rpc;
@@ -275,7 +290,7 @@ export function respond(store: Store, line: string): string | null {
   // A tool call without a turn id is filed under whatever this process can see of its session.
   const fallback = contextOf({
     session: process.env.CLAUDE_CODE_SESSION_ID,
-    cwd: process.cwd(),
+    cwd: workingDir(),
     configDir: process.env.CLAUDE_CONFIG_DIR,
   });
   const out = handle(store, fallback, msg);
