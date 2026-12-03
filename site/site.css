@@ -57,6 +57,28 @@ main {
   padding: 12vh 16px 16vh;
 }
 
+header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.2rem;
+}
+
+header > :not(h1, .kicker, .seal) {
+  grid-column: 1 / -1;
+}
+
+.seal {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  height: 6.2rem;
+  aspect-ratio: 1120 / 2080;
+  background: var(--stamp);
+  mask: url("./seal.svg") center / contain no-repeat;
+  rotate: -4deg;
+  opacity: 0.92;
+}
+
 h1 {
   font-family: "Instrument Serif", "Iowan Old Style", serif;
   font-weight: 400;

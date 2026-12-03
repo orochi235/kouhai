@@ -41,3 +41,6 @@
   (so saved preferences survive), and the transcript patterns in `src/engine/transcript.ts` (sessions started before
   the rename carry the old tool names). On the dev machine `~/src/dixeram`, `~/.dixeram` and `~/.local/bin/dixeram`
   are links to the new names.
+- **控配 is ornament, not the name (2026-12-03).** Logo art and decoration only (the site's seal,
+  `site/seal.svg`); the name stays kouhai, never written 後輩. The seal's outlines come from Shippori Mincho B1
+  ExtraBold (OFL), so it needs no CJK webfont.
