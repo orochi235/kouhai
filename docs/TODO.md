@@ -1,5 +1,13 @@
 # kouhai — open work
 
+- **(P1) Drain each project's queue regularly and automatically.** Owed items pile up past what any
+  session sees: the session-start hook shows six, and on 2026-12-12 weasel had 45 owed (most of them
+  weeks old, for things since finished, deleted, or moved to another repo) and 174 settled but unread.
+  Work out how a project's queue gets drained on a schedule without Mike: for example, a per-repo
+  sweep that checks each owed item against the repo (commits, TODO, branches) and settles what's done
+  or moot, and brings the rest to him as one batch of decisions. Closes when a sweep runs per project
+  on its own and weasel's owed count stays under 10 for a week.
+
 - **A shared ledger, with per-repo numbering every collaborator agrees on.** Wanted, put off as more
   than one person's use needs (2026-11-21); the adapter interface is the surface left for it. The
   design talked through then: each user keeps a local SQLite replica; a hub (`kouhai hub`, one
