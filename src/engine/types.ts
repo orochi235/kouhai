@@ -41,6 +41,8 @@ export const OUTCOMES: Record<Kind, Outcome[]> = {
 export const SETTINGS = {
   /** A task settled as done is archived as it settles, unless it is pinned. */
   archiveDone: true,
+  /** How item lists are ordered when the reader names no order; see `Order`. */
+  order: 'asked' as Order,
   /** How refs are written; see `RefFormat` in `refs.ts`. */
   refs: { question: 'q-{n}', task: 't-{n}' } as Record<Kind, string>,
 };
@@ -114,6 +116,11 @@ export type Item = Context & {
 
 /** A label the user defined; `count` is how many unarchived items carry it. */
 export type Tag = { id: number; name: string; color: string; count: number };
+
+/** How a list of items is ordered, newest first: by when each was asked, or by when it settled (when it was asked, while
+ *  it is owed). Both are written once, in `order.ts`. */
+export type Order = 'asked' | 'settled';
+export const ORDERS: Order[] = ['asked', 'settled'];
 
 export type Filter = 'inbox' | 'owed' | 'unread' | 'pinned' | 'archived' | 'all';
 export const FILTERS: Filter[] = ['inbox', 'owed', 'unread', 'pinned', 'archived', 'all'];

@@ -83,6 +83,22 @@ describe('Store', () => {
     expect(s.counts()).toMatchObject({ inbox: 2, questions: 1, tasks: 1 });
   });
 
+  it('orders by when asked unless the order setting or the caller says by when settled', () => {
+    const { s, tick } = store();
+    s.take([q('first?')], null, ctx);
+    tick();
+    s.take([q('second?')], null, ctx);
+    tick();
+    s.settle('q-1', 'answered', 'late answer');
+    const refs = (order?: 'asked' | 'settled') => s.list('inbox', { order }).map((i) => i.ref);
+    expect(refs()).toEqual(['q-2', 'q-1']);
+    expect(refs('settled')).toEqual(['q-1', 'q-2']);
+    s.setSetting('order', 'settled');
+    expect(refs()).toEqual(['q-1', 'q-2']);
+    expect(refs('asked')).toEqual(['q-2', 'q-1']);
+    expect(() => s.setSetting('order', 'alphabetical')).toThrow(/asked, settled/);
+  });
+
   it('refuses an outcome that does not fit the kind', () => {
     const { s } = store();
     s.take([q('why?'), t('do it')], null, ctx);

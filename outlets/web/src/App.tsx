@@ -49,6 +49,7 @@ function Inbox() {
     return (ref && refScheme().kindOf(ref)) || prefs.get('inbox.openOn');
   });
   const [readOnOpen] = usePref(prefs, 'inbox.readOnOpen');
+  const [listOrder] = usePref(prefs, 'inbox.order');
   const [sheet, setSheet] = useState(false);
   useShortcutSheetCommand(() => setSheet(true));
   const openPrefs = useOpenPrefs();
@@ -63,14 +64,14 @@ function Inbox() {
 
   const load = useCallback(async () => {
     try {
-      const l = await api.list(filter, kind, repo, tag, text);
+      const l = await api.list(filter, kind, repo, tag, text, listOrder);
       version.current = l.version;
       setListing(l);
       setOffline(false);
     } catch {
       setOffline(true);
     }
-  }, [filter, kind, repo, tag, text]);
+  }, [filter, kind, repo, tag, text, listOrder]);
 
   useEffect(() => {
     load();

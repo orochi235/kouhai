@@ -8,7 +8,15 @@ import { staleCites } from '../engine/git.ts';
 import { port } from '../engine/paths.ts';
 import { repos } from '../engine/repos.ts';
 import { Store } from '../engine/store.ts';
-import { FILTERS, type Filter, type Item, KINDS, type Kind } from '../engine/types.ts';
+import {
+  FILTERS,
+  type Filter,
+  type Item,
+  KINDS,
+  type Kind,
+  ORDERS,
+  type Order,
+} from '../engine/types.ts';
 import type { Handler, Outlet } from './outlet.ts';
 import { serveStatic } from './static.ts';
 import { askClaude, triage } from './triage.ts';
@@ -102,6 +110,9 @@ export function routes(store: Store): Record<string, Handler> {
       const kind = q.get('kind') || undefined;
       if (kind && !KINDS.includes(kind as Kind))
         throw new HttpError(400, `kind is one of ${KINDS.join(', ')}`);
+      const order = q.get('order') || undefined;
+      if (order && !ORDERS.includes(order as Order))
+        throw new HttpError(400, `order is one of ${ORDERS.join(', ')}`);
       const limit = q.get('limit');
       return {
         version: store.version(),
@@ -113,6 +124,7 @@ export function routes(store: Store): Record<string, Handler> {
           text: q.get('text') ?? undefined,
           kind: kind as Kind | undefined,
           tag: q.get('tag') || undefined,
+          order: order as Order | undefined,
           limit: limit ? Math.min(500, Math.max(1, Number(limit) || 1)) : undefined,
         }),
       };

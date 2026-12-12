@@ -1,4 +1,4 @@
-import type { Filter, Item, Kind, Settings, Tag } from '@core/types.ts';
+import type { Filter, Item, Kind, Order, Settings, Tag } from '@core/types.ts';
 
 export type { RepoSummary as Repo } from '@core/repos.ts';
 export type { Attachment, Filter, Item, Kind, Outcome, Tag } from '@core/types.ts';
@@ -33,8 +33,9 @@ export const api = {
     repo: string | null,
     tag: string | null,
     text: string,
+    order: Order,
   ) => {
-    const q = new URLSearchParams({ filter });
+    const q = new URLSearchParams({ filter, order });
     if (kind) q.set('kind', kind);
     if (repo) q.set('repo', repo);
     if (tag) q.set('tag', tag);

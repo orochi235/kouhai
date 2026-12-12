@@ -1,4 +1,4 @@
-import { SETTINGS, type Settings } from '@core/types.ts';
+import { ORDERS, type Order, SETTINGS, type Settings } from '@core/types.ts';
 import { openPrefsSync, type PrefGroup } from '@weasel-js/prefs';
 import { localStorageAdapter } from '@weasel-js/storage';
 import { api } from './api.ts';
@@ -19,6 +19,17 @@ export const PREFS = {
           options: [
             { value: 'question', label: 'Questions' },
             { value: 'task', label: 'Tasks' },
+          ],
+        },
+        order: {
+          kind: 'enum',
+          name: 'Order by',
+          description:
+            'Newest first, by when each item was asked or by when it settled. The ledger keeps this one, so kouhai ls and the menu bar follow it too',
+          default: SETTINGS.order,
+          options: [
+            { value: 'asked', label: 'When asked' },
+            { value: 'settled', label: 'When settled' },
           ],
         },
         archiveDone: {
@@ -51,9 +62,13 @@ export const prefs = openPrefsSync(PREFS, {
 export function syncLedgerPrefs(s: Settings | null) {
   if (s && prefs.get('inbox.archiveDone') !== s.archiveDone)
     prefs.set('inbox.archiveDone', s.archiveDone);
+  if (s && prefs.get('inbox.order') !== s.order) prefs.set('inbox.order', s.order);
   return prefs.subscribe((changes) => {
-    for (const c of changes)
+    for (const c of changes) {
       if (c.path === 'inbox.archiveDone' && typeof c.value === 'boolean')
         void api.saveSettings({ archiveDone: c.value }).catch(() => {});
+      if (c.path === 'inbox.order' && ORDERS.includes(c.value as Order))
+        void api.saveSettings({ order: c.value as Order }).catch(() => {});
+    }
   });
 }
