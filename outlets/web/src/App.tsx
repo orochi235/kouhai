@@ -26,7 +26,7 @@ import { useInboxKeys } from './keys.ts';
 import { prefs } from './prefs.ts';
 import { refScheme } from './refs.ts';
 import { iconsOf, repoSheet } from './repoColors.ts';
-import { useListSelection } from './selection.ts';
+import { landingFor, useListSelection } from './selection.ts';
 import { thread } from './thread.ts';
 import { useUndo } from './undo.ts';
 
@@ -169,13 +169,12 @@ function Inbox() {
     [order, selected, go],
   );
 
-  /** Moves the cursor past the targets, ahead of an action that takes them out of the list. */
+  /** Moves the cursor off the targets, ahead of an archive that takes them out of this list. */
   const leave = useCallback(() => {
-    const gone = new Set(targets.map((q) => q.ref));
-    const last = Math.max(...targets.map((q) => order.indexOf(q.ref)));
-    const next = order.slice(last + 1).find((r) => !gone.has(r)) ?? order.find((r) => !gone.has(r));
+    if (filter === 'all' || filter === 'pinned') return;
+    const next = landingFor(order, new Set(targets.map((q) => q.ref)));
     if (next) go(next);
-  }, [targets, order, go]);
+  }, [filter, targets, order, go]);
 
   /** Opens an item by ref or `#slug`, widening the list to every item when it isn't listed. */
   const open = useCallback(
