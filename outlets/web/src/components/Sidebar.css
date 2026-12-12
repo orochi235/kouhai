@@ -42,12 +42,22 @@
   height: 112px;
   aspect-ratio: 1120 / 2080;
   background: var(--stamp);
-  /* Each seal's image comes from seals.css, layered over this fade. */
+  /* Both kanji (from seals.css, one per half) cut out of the stamp, and the bottom faded out. */
   --seal-fade: linear-gradient(#000 50%, transparent);
-  mask-position: center;
-  mask-size: contain;
+  mask-image: var(--seal-fade), var(--seal-hai), var(--seal-kou), url("../seals/stamp.svg");
+  mask-size:
+    100% 100%,
+    100% 50%,
+    100% 50%,
+    100% 100%;
+  /* The bottom kanji sits 963 of the stamp's 2080 units down: 92.6% of the room a half-height layer has. */
+  mask-position:
+    0 0,
+    0 92.6%,
+    0 0,
+    0 0;
   mask-repeat: no-repeat;
-  mask-composite: intersect;
+  mask-composite: intersect, exclude, exclude, add;
   rotate: -4deg;
   opacity: 0.45;
 }

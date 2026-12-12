@@ -12,7 +12,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { api } from './api.ts';
-import { syncLedgerPrefs } from './prefs.ts';
+import { syncLedgerPrefs, syncSealPrefs } from './prefs.ts';
 import { setRefFormat } from './refs.ts';
 
 // A build-time literal, so the ordinary bundle drops the demo and its sample ledger.
@@ -21,6 +21,7 @@ if (__KOUHAI_DEMO__) await import('./demo/install.ts');
 const settings = await api.settings().catch(() => null);
 if (settings) setRefFormat(settings.refs);
 syncLedgerPrefs(settings);
+syncSealPrefs();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

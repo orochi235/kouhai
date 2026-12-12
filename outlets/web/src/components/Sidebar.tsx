@@ -4,6 +4,7 @@ import type { Filter, Kind, Listing, Repo, Tag, TagEdit } from '../api.ts';
 import { prefs } from '../prefs.ts';
 import { repoClass } from '../repoColors.ts';
 import { useSchemeChoice } from '../scheme.ts';
+import { slugOf } from '../seals.ts';
 import '../seals.css';
 import './Sidebar.css';
 import { TagRail } from './Tags.tsx';
@@ -59,11 +60,15 @@ export function Sidebar({
   onPreferences,
 }: Props) {
   const scheme = useSchemeChoice();
-  const [seal] = usePref(prefs, 'appearance.seal');
+  const [kou] = usePref(prefs, 'appearance.sealKou');
+  const [hai] = usePref(prefs, 'appearance.sealHai');
   return (
     <nav className="sidebar">
       <header className="masthead">
-        <span className={`seal seal-${seal}`} aria-hidden="true" />
+        <span
+          className={`seal seal-kou-${slugOf(kou)} seal-hai-${slugOf(hai)}`}
+          aria-hidden="true"
+        />
         <h1>kouhai</h1>
         <p className="tagline">what your agents owe you</p>
       </header>

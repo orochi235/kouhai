@@ -1,81 +1,161 @@
 /* Written by scripts/seals.ts; edit outlets/web/src/seals.ts instead. */
 
-.seal-kouhai {
-  mask-image: url("./seals/kouhai.svg"), var(--seal-fade);
+.seal-kou-u63a7 {
+  --seal-kou: url("./seals/u63a7.svg");
 }
 
-.seal-choubo {
-  mask-image: url("./seals/choubo.svg"), var(--seal-fade);
+.seal-kou-u5149 {
+  --seal-kou: url("./seals/u5149.svg");
 }
 
-.seal-daichou {
-  mask-image: url("./seals/daichou.svg"), var(--seal-fade);
+.seal-kou-u9ad8 {
+  --seal-kou: url("./seals/u9ad8.svg");
 }
 
-.seal-bibou {
-  mask-image: url("./seals/bibou.svg"), var(--seal-fade);
+.seal-kou-u4ea4 {
+  --seal-kou: url("./seals/u4ea4.svg");
 }
 
-.seal-kiroku {
-  mask-image: url("./seals/kiroku.svg"), var(--seal-fade);
+.seal-kou-u8352 {
+  --seal-kou: url("./seals/u8352.svg");
 }
 
-.seal-yakusoku {
-  mask-image: url("./seals/yakusoku.svg"), var(--seal-fade);
+.seal-kou-u8208 {
+  --seal-kou: url("./seals/u8208.svg");
 }
 
-.seal-saimu {
-  mask-image: url("./seals/saimu.svg"), var(--seal-fade);
+.seal-kou-u5411 {
+  --seal-kou: url("./seals/u5411.svg");
 }
 
-.seal-giri {
-  mask-image: url("./seals/giri.svg"), var(--seal-fade);
+.seal-kou-u7687 {
+  --seal-kou: url("./seals/u7687.svg");
 }
 
-.seal-houon {
-  mask-image: url("./seals/houon.svg"), var(--seal-fade);
+.seal-kou-u964d {
+  --seal-kou: url("./seals/u964d.svg");
 }
 
-.seal-shukudai {
-  mask-image: url("./seals/shukudai.svg"), var(--seal-fade);
+.seal-kou-u597d {
+  --seal-kou: url("./seals/u597d.svg");
 }
 
-.seal-shitsumon {
-  mask-image: url("./seals/shitsumon.svg"), var(--seal-fade);
+.seal-kou-u8003 {
+  --seal-kou: url("./seals/u8003.svg");
 }
 
-.seal-kaitou {
-  mask-image: url("./seals/kaitou.svg"), var(--seal-fade);
+.seal-kou-u516c {
+  --seal-kou: url("./seals/u516c.svg");
 }
 
-.seal-henji {
-  mask-image: url("./seals/henji.svg"), var(--seal-fade);
+.seal-kou-u5e78 {
+  --seal-kou: url("./seals/u5e78.svg");
 }
 
-.seal-dengon {
-  mask-image: url("./seals/dengon.svg"), var(--seal-fade);
+.seal-kou-u529f {
+  --seal-kou: url("./seals/u529f.svg");
 }
 
-.seal-shouchi {
-  mask-image: url("./seals/shouchi.svg"), var(--seal-fade);
+.seal-kou-u5b5d {
+  --seal-kou: url("./seals/u5b5d.svg");
 }
 
-.seal-goyou {
-  mask-image: url("./seals/goyou.svg"), var(--seal-fade);
+.seal-kou-u822a {
+  --seal-kou: url("./seals/u822a.svg");
 }
 
-.seal-miketsu {
-  mask-image: url("./seals/miketsu.svg"), var(--seal-fade);
+.seal-kou-u9999 {
+  --seal-kou: url("./seals/u9999.svg");
 }
 
-.seal-seisan {
-  mask-image: url("./seals/seisan.svg"), var(--seal-fade);
+.seal-kou-u5eb7 {
+  --seal-kou: url("./seals/u5eb7.svg");
 }
 
-.seal-kanjou {
-  mask-image: url("./seals/kanjou.svg"), var(--seal-fade);
+.seal-kou-u5de7 {
+  --seal-kou: url("./seals/u5de7.svg");
 }
 
-.seal-bantou {
-  mask-image: url("./seals/bantou.svg"), var(--seal-fade);
+.seal-kou-u8b1b {
+  --seal-kou: url("./seals/u8b1b.svg");
+}
+
+.seal-kou-u8015 {
+  --seal-kou: url("./seals/u8015.svg");
+}
+
+.seal-kou-u92fc {
+  --seal-kou: url("./seals/u92fc.svg");
+}
+
+.seal-kou-u6e2f {
+  --seal-kou: url("./seals/u6e2f.svg");
+}
+
+.seal-kou-u7532 {
+  --seal-kou: url("./seals/u7532.svg");
+}
+
+.seal-hai-u914d {
+  --seal-hai: url("./seals/u914d.svg");
+}
+
+.seal-hai-u80cc {
+  --seal-hai: url("./seals/u80cc.svg");
+}
+
+.seal-hai-u8f29 {
+  --seal-hai: url("./seals/u8f29.svg");
+}
+
+.seal-hai-u5ec3 {
+  --seal-hai: url("./seals/u5ec3.svg");
+}
+
+.seal-hai-u676f {
+  --seal-hai: url("./seals/u676f.svg");
+}
+
+.seal-hai-u7070 {
+  --seal-hai: url("./seals/u7070.svg");
+}
+
+.seal-hai-u62dd {
+  --seal-hai: url("./seals/u62dd.svg");
+}
+
+.seal-hai-u4ff3 {
+  --seal-hai: url("./seals/u4ff3.svg");
+}
+
+.seal-hai-u6392 {
+  --seal-hai: url("./seals/u6392.svg");
+}
+
+.seal-hai-u6557 {
+  --seal-hai: url("./seals/u6557.svg");
+}
+
+.seal-hai-u80ba {
+  --seal-hai: url("./seals/u80ba.svg");
+}
+
+.seal-hai-u724c {
+  --seal-hai: url("./seals/u724c.svg");
+}
+
+.seal-hai-u76c3 {
+  --seal-hai: url("./seals/u76c3.svg");
+}
+
+.seal-hai-u4f69 {
+  --seal-hai: url("./seals/u4f69.svg");
+}
+
+.seal-hai-u80da {
+  --seal-hai: url("./seals/u80da.svg");
+}
+
+.seal-hai-u5420 {
+  --seal-hai: url("./seals/u5420.svg");
 }
