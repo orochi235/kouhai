@@ -16,10 +16,11 @@ import {
 import { respond, serve } from './capture/mcp.ts';
 import { spendHook, subagentSpendHook } from './capture/spend.ts';
 import { costTable } from './cost-table.ts';
+import { timeFor } from './engine/order.ts';
 import { ARCHIVE_TTL_MS, port } from './engine/paths.ts';
 import { nameOf } from './engine/slug.ts';
 import { Store } from './engine/store.ts';
-import { FILTERS, type Filter, type Item, KINDS, type Kind } from './engine/types.ts';
+import { FILTERS, type Filter, type Item, KINDS, type Kind, type Order } from './engine/types.ts';
 import { runDaemon } from './server/server.ts';
 
 const USAGE = `kouhai: a ledger of what Claude sessions owe you
@@ -68,9 +69,9 @@ const ago = (ms: number) => {
   return `${Math.round(s / 86400)}d`;
 };
 
-function line(q: Item): string {
+function line(q: Item, order: Order): string {
   const state = q.outcome ? (q.readAt ? ' ' : '●') : '…';
-  return `${state} ${q.ref.padStart(6)}  ${(q.outcome ?? 'owed').padEnd(8)}  ${ago(q.settledAt ?? q.raisedAt).padStart(4)}  ${(q.repo ?? '-').padEnd(14)}  ${q.text}`;
+  return `${state} ${q.ref.padStart(6)}  ${(q.outcome ?? 'owed').padEnd(8)}  ${ago(timeFor(q, order)).padStart(4)}  ${(q.repo ?? '-').padEnd(14)}  ${q.text}`;
 }
 
 /** The configured adapters, or null when their config is broken, so events wait for a fix. */
@@ -160,8 +161,14 @@ async function main(argv: string[]) {
       const f = (rest.find((a) => !(a in plural) && !KINDS.includes(a as Kind)) ??
         'unread') as Filter;
       if (!FILTERS.includes(f)) throw new Error(`filter is one of ${FILTERS.join(', ')}`);
-      const qs = new Store().list(f, { kind, tag, repo, limit: atAll >= 0 ? -1 : undefined });
-      console.log(qs.length ? qs.map(line).join('\n') : `nothing ${f}${kind ? ` (${kind}s)` : ''}`);
+      const store = new Store();
+      const order = store.settings().order;
+      const qs = store.list(f, { kind, tag, repo, order, limit: atAll >= 0 ? -1 : undefined });
+      console.log(
+        qs.length
+          ? qs.map((q) => line(q, order)).join('\n')
+          : `nothing ${f}${kind ? ` (${kind}s)` : ''}`,
+      );
       return;
     }
     case 'show': {

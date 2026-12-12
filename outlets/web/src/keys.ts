@@ -19,6 +19,7 @@ type Inbox = {
   misfile: () => void;
   cite: () => void;
   box: (kind: Kind) => void;
+  flipOrder: () => void;
 };
 
 /** The menu a right-click on a row opens: the item commands, which act on every picked row. */
@@ -51,6 +52,7 @@ export function useInboxKeys({
   misfile,
   cite,
   box,
+  flipOrder,
 }: Inbox) {
   useMenus(MENUS);
   const group = 'Inbox';
@@ -80,6 +82,7 @@ export function useInboxKeys({
     group,
     keys: key('1'),
   });
+  useCommand('inbox.order', 'Order by asked or settled', flipOrder, { group, keys: key('s') });
   useCommand('inbox.tasks', 'Tasks inbox', () => box('task'), { group, keys: key('2') });
   const item = 'Item';
   useCommand('item.archive', 'Archive or unarchive', () => current && archive(current), {

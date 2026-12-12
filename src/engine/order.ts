@@ -6,8 +6,11 @@ export const ORDER_BY: Record<Order, string> = {
   settled: 'COALESCE(settled_at, raised_at) DESC, id DESC',
 };
 
+/** The time `q` sorts by under `order`, which a list shows beside it. */
+export const timeFor = (q: Pick<Item, 'raisedAt' | 'settledAt'>, order: Order) =>
+  order === 'asked' ? q.raisedAt : (q.settledAt ?? q.raisedAt);
+
 /** The same orders for items already in hand, as a comparator for `Array.prototype.sort`. */
 export function compareBy(order: Order): (a: Item, b: Item) => number {
-  const at = order === 'asked' ? (q: Item) => q.raisedAt : (q: Item) => q.settledAt ?? q.raisedAt;
-  return (a, b) => at(b) - at(a) || b.id - a.id;
+  return (a, b) => timeFor(b, order) - timeFor(a, order) || b.id - a.id;
 }

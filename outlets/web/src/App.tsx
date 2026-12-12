@@ -49,7 +49,7 @@ function Inbox() {
     return (ref && refScheme().kindOf(ref)) || prefs.get('inbox.openOn');
   });
   const [readOnOpen] = usePref(prefs, 'inbox.readOnOpen');
-  const [listOrder] = usePref(prefs, 'inbox.order');
+  const [listOrder, setListOrder] = usePref(prefs, 'inbox.order');
   const [sheet, setSheet] = useState(false);
   useShortcutSheetCommand(() => setSheet(true));
   const openPrefs = useOpenPrefs();
@@ -227,6 +227,7 @@ function Inbox() {
     misfile: () => setAskMisfile((n) => n + 1),
     cite: () => void navigator.clipboard.writeText(citation(targets.map((q) => q.ref))),
     box,
+    flipOrder: () => setListOrder(listOrder === 'asked' ? 'settled' : 'asked'),
   });
 
   const sidebar = (
@@ -271,6 +272,8 @@ function Inbox() {
       searchRef={search}
       onText={setText}
       onSelect={press}
+      order={listOrder}
+      onOrder={setListOrder}
     />
   );
   const reader =

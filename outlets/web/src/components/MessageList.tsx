@@ -1,3 +1,5 @@
+import { timeFor } from '@core/order.ts';
+import type { Order } from '@core/types.ts';
 import { Icon } from '@weasel-js/ui/components/Icon';
 import { useContextMenu } from '@weasel-js/ui/components/Menu';
 import type { RefObject } from 'react';
@@ -38,6 +40,8 @@ type Props = {
   searchRef: RefObject<HTMLInputElement | null>;
   onText: (t: string) => void;
   onSelect: (ref: string, e: Press) => void;
+  order: Order;
+  onOrder: (o: Order) => void;
 };
 
 export function MessageList({
@@ -51,6 +55,8 @@ export function MessageList({
   searchRef,
   onText,
   onSelect,
+  order,
+  onOrder,
 }: Props) {
   const now = useNow();
   const openMenu = useContextMenu(ITEM_MENU);
@@ -67,6 +73,14 @@ export function MessageList({
             if (e.key === 'Escape') e.currentTarget.blur();
           }}
         />
+        <button
+          type="button"
+          className="quiet order"
+          title="Newest first, by when each item was asked or settled (s)"
+          onClick={() => onOrder(order === 'asked' ? 'settled' : 'asked')}
+        >
+          {order === 'asked' ? 'Asked' : 'Settled'} ↓
+        </button>
       </div>
       {rows.length === 0 ? (
         <p className="empty">{filter === 'inbox' && kind ? EMPTY_BOX[kind] : EMPTY[filter]}</p>
@@ -107,7 +121,7 @@ export function MessageList({
                     )}
                     {q.pinned && <span className="pin">pinned</span>}
                     <TagChips names={q.tags} tags={tags} />
-                    <time>{age(q.settledAt ?? q.raisedAt, now)}</time>
+                    <time>{age(timeFor(q, order), now)}</time>
                   </span>
                   <span className="q" dangerouslySetInnerHTML={{ __html: renderPreview(q.text) }} />
                   {q.note ? (
