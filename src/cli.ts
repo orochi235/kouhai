@@ -25,7 +25,7 @@ import { runDaemon } from './server/server.ts';
 const USAGE = `kouhai: a ledger of what Claude sessions owe you
 
   kouhai ls [${FILTERS.join('|')}] [questions|tasks] [--tag <tag>]
-                                     list items (default: unread)
+                                     list items (default: unread; at most 500 unless --all)
   kouhai show <id>                  print one item and how it was settled
   kouhai read <id>...               mark settled items read
   kouhai misfile <id> [why]         mark an item as filed by mistake (--undo to reverse)
@@ -146,6 +146,12 @@ async function main(argv: string[]) {
     case 'ls': {
       const at = rest.indexOf('--tag');
       const tag = at >= 0 ? rest.splice(at, 2)[1] : undefined;
+      const atRepo = rest.indexOf('--repo');
+      const repo = atRepo >= 0 ? rest.splice(atRepo, 2)[1] : undefined;
+      const atAll = rest.indexOf('--all');
+      if (atAll >= 0) rest.splice(atAll, 1);
+      const unknown = rest.find((a) => a.startsWith('-'));
+      if (unknown) throw new Error(`ls takes no ${unknown}`);
       const plural: Record<string, Kind> = { questions: 'question', tasks: 'task' };
       const kinds = rest
         .map((a) => plural[a] ?? a)
@@ -154,7 +160,7 @@ async function main(argv: string[]) {
       const f = (rest.find((a) => !(a in plural) && !KINDS.includes(a as Kind)) ??
         'unread') as Filter;
       if (!FILTERS.includes(f)) throw new Error(`filter is one of ${FILTERS.join(', ')}`);
-      const qs = new Store().list(f, { kind, tag });
+      const qs = new Store().list(f, { kind, tag, repo, limit: atAll >= 0 ? -1 : undefined });
       console.log(qs.length ? qs.map(line).join('\n') : `nothing ${f}${kind ? ` (${kind}s)` : ''}`);
       return;
     }

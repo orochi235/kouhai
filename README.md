@@ -164,7 +164,7 @@ stand-in that says how to install, so sessions start without errors.
 ## CLI
 
 ```
-kouhai ls [inbox|owed|unread|pinned|archived|all] [questions|tasks] [--tag later]
+kouhai ls [inbox|owed|unread|pinned|archived|all] [questions|tasks] [--tag later] [--repo weasel] [--all]
 kouhai tag q-17 later [--undo]
 kouhai tags
 kouhai show t-18

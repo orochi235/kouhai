@@ -298,6 +298,7 @@ export class Store {
       session?: string;
       kind?: Kind;
       tag?: string;
+      /** Most rows to return (default 500); -1 returns every row. */
       limit?: number;
     } = {},
   ) {
