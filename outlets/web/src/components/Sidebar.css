@@ -31,30 +31,17 @@
   margin: 4px 0 0;
 }
 
-/* A cancellation mark: a double ring with wavy lines trailing off it. */
-.postmark {
+/* The 控配 seal the site wears, drawn in stamp ink. */
+.seal {
   position: absolute;
-  right: 22px;
-  top: -6px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--stamp);
-  box-shadow:
-    inset 0 0 0 4px var(--paper-rail),
-    inset 0 0 0 5px var(--stamp);
-  opacity: 0.55;
-  transform: rotate(-14deg);
-}
-
-.postmark::after {
-  content: "";
-  position: absolute;
-  left: 36px;
-  top: 10px;
-  width: 22px;
-  height: 16px;
-  background: repeating-linear-gradient(180deg, var(--stamp) 0 1.5px, transparent 1.5px 5px);
+  right: 14px;
+  top: -4px;
+  height: 56px;
+  aspect-ratio: 1120 / 2080;
+  background: var(--stamp);
+  mask: url("../../../../site/seal.svg") center / contain no-repeat;
+  rotate: -4deg;
+  opacity: 0.85;
 }
 
 .filters,

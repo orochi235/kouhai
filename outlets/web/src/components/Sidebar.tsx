@@ -59,7 +59,7 @@ export function Sidebar({
   return (
     <nav className="sidebar">
       <header className="masthead">
-        <span className="postmark" aria-hidden="true" />
+        <span className="seal" aria-hidden="true" />
         <h1>kouhai</h1>
         <p className="tagline">what your agents owe you</p>
       </header>
