@@ -5,7 +5,10 @@
   weeks old, for things since finished, deleted, or moved to another repo) and 174 settled but unread.
   Work out how a project's queue gets drained on a schedule without Mike: for example, a per-repo
   sweep that checks each owed item against the repo (commits, TODO, branches) and settles what's done
-  or moot, and brings the rest to him as one batch of decisions. Closes when a sweep runs per project
+  or moot, and brings the rest to him as one batch of decisions. The sweep should hold back when the
+  subscription is low: the statusline writes `$CLAUDE_CONFIG_DIR/rate-limits.json` (`{"at", "rate_limits":
+  {"five_hour"|"seven_day": {"used_percentage", "resets_at"}}}`), the only place a hook or job can read
+  it; treat a missing or stale file as unknown. Closes when a sweep runs per project
   on its own and weasel's owed count stays under 10 for a week.
 
 - **A shared ledger, with per-repo numbering every collaborator agrees on.** Wanted, put off as more
