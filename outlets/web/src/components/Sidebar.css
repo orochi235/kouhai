@@ -42,7 +42,10 @@
   height: 112px;
   aspect-ratio: 1120 / 2080;
   background: var(--stamp);
-  mask: url("../../../../site/seal.svg") center / contain no-repeat;
+  mask:
+    url("../../../../site/seal.svg") center / contain no-repeat,
+    linear-gradient(#000 50%, transparent);
+  mask-composite: intersect;
   rotate: -4deg;
   opacity: 0.45;
 }
