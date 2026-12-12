@@ -1,5 +1,6 @@
-import type { Filter, Item, Kind, Settings, Tag } from '@core/types.ts';
-import { SETTINGS } from '@core/types.ts';
+import { compareBy } from '@core/order.ts';
+import type { Filter, Item, Kind, Order, Settings, Tag } from '@core/types.ts';
+import { ORDERS, SETTINGS } from '@core/types.ts';
 import type { Listing, Repo } from '../api.ts';
 import glyphs from './glyphs.json';
 import { ARRIVALS, HUED, itemOf, SEEDS, type Seed, TAGS } from './ledger.ts';
@@ -87,6 +88,8 @@ export function createDemoDaemon() {
     const repo = p.get('repo');
     const tag = p.get('tag');
     const text = p.get('text')?.toLowerCase();
+    const asked = p.get('order') as Order | null;
+    const order = asked && ORDERS.includes(asked) ? asked : settings.order;
     const inbox = items.filter(MATCH.inbox);
     return {
       version: String(version),
@@ -108,7 +111,7 @@ export function createDemoDaemon() {
           (q) =>
             !text || q.text.toLowerCase().includes(text) || !!q.note?.toLowerCase().includes(text),
         )
-        .sort((a, b) => (b.settledAt ?? b.raisedAt) - (a.settledAt ?? a.raisedAt)),
+        .sort(compareBy(order)),
     };
   };
 

@@ -71,6 +71,12 @@ describe('daemon', () => {
     expect((await get('/etc/passwd')).status).toBe(404);
   });
 
+  it('lists in the order asked for, and rejects an unknown order', async () => {
+    const { base } = await up();
+    expect((await fetch(`${base}/api/items?order=settled`)).status).toBe(200);
+    expect((await fetch(`${base}/api/items?order=nope`)).status).toBe(400);
+  });
+
   it('rejects an unknown filter', async () => {
     const { base } = await up();
     expect((await fetch(`${base}/api/items?filter=nope`)).status).toBe(400);

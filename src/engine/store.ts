@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { Costs } from './costs.ts';
 import { dropEnclosures, keep, keepNote } from './enclosures.ts';
 import { citesIn, headOf } from './git.ts';
+import { ORDER_BY } from './order.ts';
 import { Outbox } from './outbox.ts';
 import { ARCHIVE_TTL_MS, dbPath, SESSION_IDLE_MS, TURN_TTL_MS } from './paths.ts';
 import { RefScheme, requireRefFormat } from './refs.ts';
@@ -19,6 +20,8 @@ import {
   type Filter,
   type Item,
   type Kind,
+  ORDERS,
+  type Order,
   OUTCOMES,
   type Outcome,
   SETTINGS,
@@ -31,7 +34,15 @@ import {
 const PROMPT_CAP = 4000;
 
 /** Settings that need more than a type check, each validating and returning the value it stores. */
-const CHECKS: Partial<Record<keyof Settings, (v: unknown) => unknown>> = { refs: requireRefFormat };
+const CHECKS: Partial<Record<keyof Settings, (v: unknown) => unknown>> = {
+  refs: requireRefFormat,
+  order: requireOrder,
+};
+
+function requireOrder(v: unknown): Order {
+  if (!ORDERS.includes(v as Order)) throw new Error(`order is one of ${ORDERS.join(', ')}`);
+  return v as Order;
+}
 
 export class Store {
   db: DatabaseSync;
@@ -298,6 +309,8 @@ export class Store {
       session?: string;
       kind?: Kind;
       tag?: string;
+      /** Defaults to the `order` setting. */
+      order?: Order;
       /** Most rows to return (default 500); -1 returns every row. */
       limit?: number;
     } = {},
@@ -326,7 +339,7 @@ export class Store {
     }
     const rows = this.db
       .prepare(
-        `SELECT ${ITEM_COLUMNS} FROM items WHERE ${where.join(' AND ')} ORDER BY COALESCE(settled_at, raised_at) DESC LIMIT ${opts.limit ?? 500}`,
+        `SELECT ${ITEM_COLUMNS} FROM items WHERE ${where.join(' AND ')} ORDER BY ${ORDER_BY[opts.order ?? this.settings().order]} LIMIT ${opts.limit ?? 500}`,
       )
       .all(...args) as Row[];
     return rows.map(this.toItem);
