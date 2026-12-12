@@ -41,7 +41,7 @@
   background: var(--stamp);
   mask: url("../../../../site/seal.svg") center / contain no-repeat;
   rotate: -4deg;
-  opacity: 0.85;
+  opacity: 0.45;
 }
 
 .filters,
