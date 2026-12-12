@@ -1,7 +1,10 @@
+import { usePref } from '@weasel-js/prefs/react';
 import { ColorModeControl } from '@weasel-js/ui/components/ColorModeControl';
 import type { Filter, Kind, Listing, Repo, Tag, TagEdit } from '../api.ts';
+import { prefs } from '../prefs.ts';
 import { repoClass } from '../repoColors.ts';
 import { useSchemeChoice } from '../scheme.ts';
+import '../seals.css';
 import './Sidebar.css';
 import { TagRail } from './Tags.tsx';
 
@@ -56,10 +59,11 @@ export function Sidebar({
   onPreferences,
 }: Props) {
   const scheme = useSchemeChoice();
+  const [seal] = usePref(prefs, 'appearance.seal');
   return (
     <nav className="sidebar">
       <header className="masthead">
-        <span className="seal" aria-hidden="true" />
+        <span className={`seal seal-${seal}`} aria-hidden="true" />
         <h1>kouhai</h1>
         <p className="tagline">what your agents owe you</p>
       </header>

@@ -1,0 +1,81 @@
+/* Written by scripts/seals.ts; edit outlets/web/src/seals.ts instead. */
+
+.seal-kouhai {
+  mask-image: url("./seals/kouhai.svg"), var(--seal-fade);
+}
+
+.seal-choubo {
+  mask-image: url("./seals/choubo.svg"), var(--seal-fade);
+}
+
+.seal-daichou {
+  mask-image: url("./seals/daichou.svg"), var(--seal-fade);
+}
+
+.seal-bibou {
+  mask-image: url("./seals/bibou.svg"), var(--seal-fade);
+}
+
+.seal-kiroku {
+  mask-image: url("./seals/kiroku.svg"), var(--seal-fade);
+}
+
+.seal-yakusoku {
+  mask-image: url("./seals/yakusoku.svg"), var(--seal-fade);
+}
+
+.seal-saimu {
+  mask-image: url("./seals/saimu.svg"), var(--seal-fade);
+}
+
+.seal-giri {
+  mask-image: url("./seals/giri.svg"), var(--seal-fade);
+}
+
+.seal-houon {
+  mask-image: url("./seals/houon.svg"), var(--seal-fade);
+}
+
+.seal-shukudai {
+  mask-image: url("./seals/shukudai.svg"), var(--seal-fade);
+}
+
+.seal-shitsumon {
+  mask-image: url("./seals/shitsumon.svg"), var(--seal-fade);
+}
+
+.seal-kaitou {
+  mask-image: url("./seals/kaitou.svg"), var(--seal-fade);
+}
+
+.seal-henji {
+  mask-image: url("./seals/henji.svg"), var(--seal-fade);
+}
+
+.seal-dengon {
+  mask-image: url("./seals/dengon.svg"), var(--seal-fade);
+}
+
+.seal-shouchi {
+  mask-image: url("./seals/shouchi.svg"), var(--seal-fade);
+}
+
+.seal-goyou {
+  mask-image: url("./seals/goyou.svg"), var(--seal-fade);
+}
+
+.seal-miketsu {
+  mask-image: url("./seals/miketsu.svg"), var(--seal-fade);
+}
+
+.seal-seisan {
+  mask-image: url("./seals/seisan.svg"), var(--seal-fade);
+}
+
+.seal-kanjou {
+  mask-image: url("./seals/kanjou.svg"), var(--seal-fade);
+}
+
+.seal-bantou {
+  mask-image: url("./seals/bantou.svg"), var(--seal-fade);
+}

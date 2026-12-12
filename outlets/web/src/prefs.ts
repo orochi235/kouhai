@@ -2,6 +2,7 @@ import { ORDERS, type Order, SETTINGS, type Settings } from '@core/types.ts';
 import { openPrefsSync, type PrefGroup } from '@weasel-js/prefs';
 import { localStorageAdapter } from '@weasel-js/storage';
 import { api } from './api.ts';
+import { SEALS } from './seals.ts';
 
 /** The page's preferences, kept per browser; Mod+, edits them. */
 export const PREFS = {
@@ -44,6 +45,18 @@ export const PREFS = {
           name: 'Mark read on open',
           description: 'Opening a settled item marks it read',
           default: true,
+        },
+      },
+    },
+    appearance: {
+      name: 'Appearance',
+      children: {
+        seal: {
+          kind: 'enum',
+          name: 'Seal',
+          description: 'The two kanji stamped behind the sidebar’s title',
+          default: SEALS[0].id,
+          options: SEALS.map((s) => ({ value: s.id, label: `${s.text} · ${s.meaning}` })),
         },
       },
     },

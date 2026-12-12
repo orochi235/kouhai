@@ -20,7 +20,8 @@
     "lint": "biome check .",
     "service:install": "scripts/install-service.sh",
     "service:uninstall": "scripts/uninstall-service.sh",
-    "menubar:install": "${PERCH:-perch} install -C outlets/menubar"
+    "menubar:install": "${PERCH:-perch} install -C outlets/menubar",
+    "seals": "node scripts/seals.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
@@ -52,6 +53,7 @@
     "marked": "^18.2.0",
     "marked-highlight": "^2.2.4",
     "mermaid": "^12.3.0",
+    "opentype.js": "2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^6.0.3",

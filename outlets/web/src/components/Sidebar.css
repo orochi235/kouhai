@@ -42,9 +42,11 @@
   height: 112px;
   aspect-ratio: 1120 / 2080;
   background: var(--stamp);
-  mask:
-    url("../../../../site/seal.svg") center / contain no-repeat,
-    linear-gradient(#000 50%, transparent);
+  /* Each seal's image comes from seals.css, layered over this fade. */
+  --seal-fade: linear-gradient(#000 50%, transparent);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
   mask-composite: intersect;
   rotate: -4deg;
   opacity: 0.45;
