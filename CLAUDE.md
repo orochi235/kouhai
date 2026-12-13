@@ -44,3 +44,5 @@
 - **控配 is ornament, not the name (2026-12-03).** Logo art and decoration only (the site's seal,
   `site/seal.svg`); the name stays kouhai, never written 後輩. The seal's outlines come from Shippori Mincho B1
   ExtraBold (OFL), so it needs no CJK webfont.
+- **Stay current on weasel and blits.** Keep every `@weasel-js/*` package and `@msb235/blits` at their latest
+  published versions, bumped together; read the registry for what is published, never a CI log.
