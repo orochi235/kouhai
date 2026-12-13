@@ -11,12 +11,6 @@
   it; treat a missing or stale file as unknown. Closes when a sweep runs per project
   on its own and weasel's owed count stays under 10 for a week.
 
-- **Bump every `@weasel-js/*` dependency to 2.1.0 once `@weasel-js/ui` 2.1.0 is on npm.** It carries the fix
-  for a `Select` list that opens far above its trigger when the chosen row is far down (Preferences → Seal set
-  to "Your own pairing"; weasel `e9b0038b7a`). Check with
-  `curl -s https://registry.npmjs.org/@weasel-js%2fui` (`dist-tags.latest`); bump them together, since 2.1.0's
-  animator needs blits 1.11.0's `penner` (kouhai is on 1.11.0). Then reopen the Seal dropdown to confirm.
-
 - **A shared ledger, with per-repo numbering every collaborator agrees on.** Wanted, put off as more
   than one person's use needs (2026-11-21); the adapter interface is the surface left for it. The
   design talked through then: each user keeps a local SQLite replica; a hub (`kouhai hub`, one
