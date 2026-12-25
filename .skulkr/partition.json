@@ -1,0 +1,203 @@
+[
+ {
+  "id": "adapters",
+  "files": [
+   "src/adapters/adapter.ts",
+   "src/adapters/adf.ts",
+   "src/adapters/config.ts",
+   "src/adapters/drain.ts",
+   "src/adapters/jira.ts",
+   "src/adapters/local.ts"
+  ]
+ },
+ {
+  "id": "aside",
+  "files": [
+   "mods/aside/hooks/register.tsx"
+  ]
+ },
+ {
+  "id": "capture",
+  "files": [
+   "src/capture/aside.ts",
+   "src/capture/btw.ts",
+   "src/capture/cite.ts",
+   "src/capture/hooks.ts",
+   "src/capture/mcp.ts",
+   "src/capture/spend.ts",
+   "src/capture/tools.ts"
+  ]
+ },
+ {
+  "id": "cli",
+  "files": [
+   "src/cli.ts",
+   "src/cost-table.ts"
+  ]
+ },
+ {
+  "id": "engine.store",
+  "files": [
+   "src/engine/enclosures.ts",
+   "src/engine/git.ts",
+   "src/engine/outbox.ts",
+   "src/engine/paths.ts",
+   "src/engine/schema.ts",
+   "src/engine/store.ts",
+   "src/engine/triage.ts"
+  ]
+ },
+ {
+  "id": "engine.transcript",
+  "files": [
+   "src/engine/answers.ts",
+   "src/engine/costs.ts",
+   "src/engine/detect.ts",
+   "src/engine/meter.ts",
+   "src/engine/refs.ts",
+   "src/engine/transcript.ts"
+  ]
+ },
+ {
+  "id": "engine.types",
+  "files": [
+   "src/engine/context.ts",
+   "src/engine/hued.ts",
+   "src/engine/order.ts",
+   "src/engine/repos.ts",
+   "src/engine/rows.ts",
+   "src/engine/slug.ts",
+   "src/engine/tags.ts",
+   "src/engine/types.ts"
+  ]
+ },
+ {
+  "id": "menubar",
+  "files": [
+   "outlets/menubar/menu.ts",
+   "outlets/menubar/outlet.ts"
+  ]
+ },
+ {
+  "id": "plugin",
+  "files": [
+   "plugin/bin/absent.mjs"
+  ]
+ },
+ {
+  "id": "scripts",
+  "files": [
+   "scripts/build-page-fleet.sh",
+   "scripts/fixed-cost.ts",
+   "scripts/install-service.sh",
+   "scripts/seals.ts",
+   "scripts/site.ts",
+   "scripts/token-cost.mjs",
+   "scripts/uninstall-service.sh"
+  ]
+ },
+ {
+  "id": "server",
+  "files": [
+   "src/server/outlet.ts",
+   "src/server/server.ts",
+   "src/server/static.ts",
+   "src/server/triage.ts"
+  ]
+ },
+ {
+  "id": "site",
+  "files": [
+   "site/index.html",
+   "site/site.css"
+  ]
+ },
+ {
+  "id": "web",
+  "files": [
+   "outlets/web/index.html",
+   "outlets/web/outlet.ts",
+   "outlets/web/server/glyphs.swift",
+   "outlets/web/server/glyphs.ts",
+   "outlets/web/vite.config.ts"
+  ]
+ },
+ {
+  "id": "web.components.Answer",
+  "files": [
+   "outlets/web/src/components/Answer.css",
+   "outlets/web/src/components/Answer.tsx",
+   "outlets/web/src/components/Code.css"
+  ]
+ },
+ {
+  "id": "web.components.Reader",
+  "files": [
+   "outlets/web/src/components/Bulk.css",
+   "outlets/web/src/components/Bulk.tsx",
+   "outlets/web/src/components/Copy.tsx",
+   "outlets/web/src/components/Enclosures.css",
+   "outlets/web/src/components/Enclosures.tsx",
+   "outlets/web/src/components/Follows.css",
+   "outlets/web/src/components/Follows.tsx",
+   "outlets/web/src/components/Misfile.css",
+   "outlets/web/src/components/Misfile.tsx",
+   "outlets/web/src/components/Panes.css",
+   "outlets/web/src/components/Panes.tsx",
+   "outlets/web/src/components/Reader.css",
+   "outlets/web/src/components/Reader.tsx"
+  ]
+ },
+ {
+  "id": "web.components.Tags",
+  "files": [
+   "outlets/web/src/components/MessageList.css",
+   "outlets/web/src/components/MessageList.tsx",
+   "outlets/web/src/components/Sidebar.css",
+   "outlets/web/src/components/Sidebar.tsx",
+   "outlets/web/src/components/Tags.css",
+   "outlets/web/src/components/Tags.tsx"
+  ]
+ },
+ {
+  "id": "web.demo",
+  "files": [
+   "outlets/web/src/demo/daemon.ts",
+   "outlets/web/src/demo/install.ts",
+   "outlets/web/src/demo/ledger.ts"
+  ]
+ },
+ {
+  "id": "web.page.App",
+  "files": [
+   "outlets/web/src/App.css",
+   "outlets/web/src/App.tsx",
+   "outlets/web/src/actions.ts",
+   "outlets/web/src/api.ts",
+   "outlets/web/src/citation.ts",
+   "outlets/web/src/diagrams.ts",
+   "outlets/web/src/keys.ts",
+   "outlets/web/src/repoColors.ts",
+   "outlets/web/src/scheme.ts",
+   "outlets/web/src/selection.ts",
+   "outlets/web/src/thread.ts",
+   "outlets/web/src/time.ts",
+   "outlets/web/src/undo.ts"
+  ]
+ },
+ {
+  "id": "web.page.main",
+  "files": [
+   "outlets/web/src/base.css",
+   "outlets/web/src/images.ts",
+   "outlets/web/src/itemRefs.ts",
+   "outlets/web/src/main.tsx",
+   "outlets/web/src/markdown.ts",
+   "outlets/web/src/prefs.ts",
+   "outlets/web/src/refs.ts",
+   "outlets/web/src/seals.css",
+   "outlets/web/src/seals.ts",
+   "outlets/web/src/weasel.css"
+  ]
+ }
+]
