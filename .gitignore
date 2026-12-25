@@ -5,3 +5,4 @@ dist.next/
 dist.old/
 .playwright-mcp/
 _site/
+.worktrees/
