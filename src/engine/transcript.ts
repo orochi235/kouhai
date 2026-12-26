@@ -1,4 +1,5 @@
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs';
+import { isFiled, namesKouhai, ownTool } from './names.ts';
 import { RefScheme } from './refs.ts';
 
 /** Enough of the transcript's end to hold the current turn. */
@@ -48,12 +49,12 @@ export const isMidTurn = (l: Line) =>
   l.attachment.commandMode === 'prompt' &&
   l.attachment.humanTurn !== false;
 
-/** A call to kouhai's `take` or `settle`, under whatever prefix the harness gives MCP tools. */
+/** A call to kouhai's `take` or `settle`. */
 const isLedgerCall = (l: Line) =>
   l.type === 'assistant' &&
   Array.isArray(l.message?.content) &&
   (l.message.content as { type?: string; name?: string }[]).some(
-    (c) => c.type === 'tool_use' && /(?:kouhai|dixeram).*__(take|settle)$/.test(c.name ?? ''),
+    (c) => c.type === 'tool_use' && ['take', 'settle'].includes(ownTool(c.name) ?? ''),
   );
 
 /**
@@ -102,7 +103,7 @@ export function kouhaiTools(path: string): { names: string[]; failed: boolean } 
   let failed = false;
   const ours = (v: unknown) =>
     Array.isArray(v)
-      ? v.filter((n): n is string => typeof n === 'string' && /(?:kouhai|dixeram)__/.test(n))
+      ? v.filter((n): n is string => typeof n === 'string' && ownTool(n) != null)
       : [];
   for (const l of raw.split('\n')) {
     if (!l.includes('"deferred_tools_delta"')) continue;
@@ -123,12 +124,12 @@ export function kouhaiTools(path: string): { names: string[]; failed: boolean } 
     }
     const down =
       Array.isArray(a.failedMcpServers) &&
-      a.failedMcpServers.some((x) => /kouhai|dixeram/.test(JSON.stringify(x)));
+      a.failedMcpServers.some((x) => namesKouhai(JSON.stringify(x)));
     if (down) seen = true;
     failed = down;
   }
   if (!seen) return null;
-  return { names: [...names].map((n) => n.replace(/^.*__/, '')), failed };
+  return { names: [...names].flatMap((n) => ownTool(n) ?? []), failed };
 }
 
 /** The refs `take` returned anywhere in a transcript, read from its tool results. */
@@ -146,7 +147,7 @@ export function filedRefs(path: string, refs = new RefScheme()): string[] {
           : Array.isArray(c.content)
             ? (c.content as { text?: unknown }[]).map((t) => String(t.text ?? '')).join('\n')
             : '';
-      if (!/^Filed in the (?:kouhai|dixeram) ledger:/.test(body)) continue;
+      if (!isFiled(body)) continue;
       for (const m of body.matchAll(line)) found.add(m[1] as string);
     }
   }

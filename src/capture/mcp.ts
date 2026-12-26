@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { contextOf } from '../engine/context.ts';
+import { FILED } from '../engine/names.ts';
 import { apiBase } from '../engine/paths.ts';
 import { nameOf } from '../engine/slug.ts';
 import type { Store } from '../engine/store.ts';
@@ -169,7 +170,7 @@ export function callTool(
       }
     });
     return text(
-      `Filed in the kouhai ledger:\n${lines.map((l) => l.head).join('\n')}\n` +
+      `${FILED}\n${lines.map((l) => l.head).join('\n')}\n` +
         'Tell the user in one line what you filed, naming each by id and slug as above' +
         (filed.some((i, n) => i.kind === 'task' && lines[n]?.owed)
           ? ', then `settle` each task when it is done'

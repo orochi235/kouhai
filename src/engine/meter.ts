@@ -1,5 +1,6 @@
 // What a stretch of a transcript cost in tokens, and kouhai's share of it.
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
+import { namesKouhai, ownTool } from './names.ts';
 import { isPrompt, type Line } from './transcript.ts';
 
 /** Where the API gives no count, a token is estimated at 4 characters. */
@@ -85,8 +86,6 @@ type Block = {
 };
 type Message = { id?: string; model?: string; content?: unknown; usage?: Usage };
 
-const ours = (s: string) => /kouhai|dixeram/.test(s);
-
 /**
  * Meters `lines`. `live` is the kouhai tokens already in context where they begin, and `fixed`
  * what kouhai adds to every request. Lines before `from` only move `live`: they were paid for
@@ -126,7 +125,7 @@ export function meter(
     const a = d.attachment;
     if (a?.type === 'hook_additional_context')
       for (const c of [a.content].flat())
-        if (typeof c === 'string' && ours(c.slice(0, 8))) add(tokensOf(c.length));
+        if (typeof c === 'string' && namesKouhai(c.slice(0, 8))) add(tokensOf(c.length));
     const m = d.message as Message | undefined;
     for (const b of (Array.isArray(m?.content) ? m.content : []) as Block[]) {
       if (b.type === 'tool_use' && m?.id) {
@@ -134,7 +133,7 @@ export function meter(
         names.push(b.name ?? '');
         tools.set(m.id, names);
       }
-      if (b.type === 'tool_use' && b.id && ours(b.name ?? '')) {
+      if (b.type === 'tool_use' && b.id && ownTool(b.name) != null) {
         mine.add(b.id);
         const tok = tokensOf(JSON.stringify(b.input).length + (b.name ?? '').length);
         add(tok);
@@ -162,7 +161,7 @@ export function meter(
   });
   for (let i = 0; i + 1 < calls.length; i++) {
     const names = tools.get(calls[i]?.[0] ?? '') ?? [];
-    if (names.length && names.every(ours)) {
+    if (names.length && names.every((n) => ownTool(n) != null)) {
       s.trips++;
       s.tripRead += calls[i + 1]?.[1] ?? 0;
     }
