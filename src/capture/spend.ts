@@ -1,6 +1,7 @@
 // The Stop and SubagentStop hooks' other job: counting what the turn cost, from its transcript.
-import { lastPrompt, linesFrom, meter, tokensOf } from '../engine/meter.ts';
+import { lastPrompt, meter, tokensOf } from '../engine/meter.ts';
 import type { Store } from '../engine/store.ts';
+import { linesFrom } from '../engine/transcript.ts';
 import type { HookOutput, Payload } from './hooks.ts';
 import { fixedChars } from './mcp.ts';
 

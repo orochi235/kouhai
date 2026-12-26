@@ -1,5 +1,4 @@
 // What a stretch of a transcript cost in tokens, and kouhai's share of it.
-import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { namesKouhai, ownTool } from './names.ts';
 import { isPrompt, type Line } from './transcript.ts';
 
@@ -173,38 +172,4 @@ export function meter(
 export function lastPrompt(lines: Line[]): number {
   for (let i = lines.length - 1; i >= 0; i--) if (isPrompt(lines[i] as Line)) return i;
   return 0;
-}
-
-/**
- * The whole lines of a transcript from byte `offset`, and the offset after the last of them. A
- * file shorter than `offset` was replaced, so it is read from the start.
- */
-export function linesFrom(path: string, offset: number): { lines: Line[]; end: number } {
-  let fd: number;
-  try {
-    fd = openSync(path, 'r');
-  } catch {
-    return { lines: [], end: offset };
-  }
-  try {
-    const size = fstatSync(fd).size;
-    const start = size < offset ? 0 : offset;
-    const buf = Buffer.alloc(size - start);
-    readSync(fd, buf, 0, buf.length, start);
-    const whole = buf.lastIndexOf(0x0a) + 1;
-    const lines = buf
-      .subarray(0, whole)
-      .toString('utf8')
-      .split('\n')
-      .flatMap((l) => {
-        try {
-          return l ? [JSON.parse(l) as Line] : [];
-        } catch {
-          return [];
-        }
-      });
-    return { lines, end: start + whole };
-  } finally {
-    closeSync(fd);
-  }
 }

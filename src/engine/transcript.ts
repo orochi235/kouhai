@@ -1,4 +1,5 @@
-import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { newLines, parseLines, readFrom } from './jsonl.ts';
 import { isFiled, namesKouhai, ownTool } from './names.ts';
 import { RefScheme } from './refs.ts';
 
@@ -14,30 +15,18 @@ export type Line = Record<string, unknown> & {
   attachment?: Record<string, unknown>;
 };
 
+/** The lines at the end of a transcript, its last one counted even without a newline yet. */
 export function tail(path: string): Line[] {
-  let fd: number;
-  try {
-    fd = openSync(path, 'r');
-  } catch {
-    return [];
-  }
-  try {
-    const size = fstatSync(fd).size;
-    const start = Math.max(0, size - TAIL_BYTES);
-    const buf = Buffer.alloc(size - start);
-    readSync(fd, buf, 0, buf.length, start);
-    const lines = buf.toString('utf8').split('\n');
-    if (start > 0) lines.shift();
-    return lines.flatMap((l) => {
-      try {
-        return l ? [JSON.parse(l) as Line] : [];
-      } catch {
-        return [];
-      }
-    });
-  } finally {
-    closeSync(fd);
-  }
+  const read = readFrom(path, -TAIL_BYTES);
+  if (!read) return [];
+  const lines = read.bytes.toString('utf8').split('\n');
+  return parseLines(read.start > 0 ? lines.slice(1) : lines);
+}
+
+/** The whole lines of a transcript from byte `offset`, and the offset after the last of them. */
+export function linesFrom(path: string, offset: number): { lines: Line[]; end: number } {
+  const { lines, end } = newLines(path, offset);
+  return { lines: parseLines(lines), end };
 }
 
 export const isPrompt = (l: Line) =>
