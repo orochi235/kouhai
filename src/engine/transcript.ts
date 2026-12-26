@@ -32,6 +32,9 @@ export function linesFrom(path: string, offset: number): { lines: Line[]; end: n
 export const isPrompt = (l: Line) =>
   l.type === 'user' && l.origin?.kind === 'human' && typeof l.message?.content === 'string';
 
+/** The index of the last prompt the user typed, or -1 when these lines all follow it. */
+export const lastPrompt = (lines: Line[]): number => lines.findLastIndex(isPrompt);
+
 export const isMidTurn = (l: Line) =>
   l.type === 'attachment' &&
   l.attachment?.type === 'queued_command' &&
@@ -52,15 +55,8 @@ const isLedgerCall = (l: Line) =>
  */
 export function unledgeredMidTurn(path: string): MidTurn[] {
   const lines = tail(path);
-  let start = -1;
-  for (let i = lines.length - 1; i >= 0; i--) {
-    if (isPrompt(lines[i] as Line)) {
-      start = i;
-      break;
-    }
-  }
   const out: MidTurn[] = [];
-  for (let i = start + 1; i < lines.length; i++) {
+  for (let i = lastPrompt(lines) + 1; i < lines.length; i++) {
     const l = lines[i] as Line;
     if (isMidTurn(l)) {
       const a = l.attachment as Record<string, unknown>;

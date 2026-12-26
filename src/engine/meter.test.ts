@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lastPrompt, meter, weighed } from './meter.ts';
-import type { Line } from './transcript.ts';
+import { meter, weighed } from './meter.ts';
+import { type Line, lastPrompt } from './transcript.ts';
 
 const prompt = (text: string): Line => ({
   type: 'user',

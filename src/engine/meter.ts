@@ -1,6 +1,6 @@
 // What a stretch of a transcript cost in tokens, and kouhai's share of it.
 import { namesKouhai, ownTool } from './names.ts';
-import { isPrompt, type Line } from './transcript.ts';
+import type { Line } from './transcript.ts';
 
 /** Where the API gives no count, a token is estimated at 4 characters. */
 export const tokensOf = (chars: number) => chars / 4;
@@ -166,10 +166,4 @@ export function meter(
     }
   }
   return { spend: s, live };
-}
-
-/** The index of the last prompt the user typed, or 0. */
-export function lastPrompt(lines: Line[]): number {
-  for (let i = lines.length - 1; i >= 0; i--) if (isPrompt(lines[i] as Line)) return i;
-  return 0;
 }

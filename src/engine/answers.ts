@@ -1,7 +1,7 @@
 // The answers a turn gave in chat, found by the id or slug each one ends with.
 import { isFiled, ownTool, turnIn } from './names.ts';
 import type { RefScheme } from './refs.ts';
-import { isMidTurn, isPrompt, type Line, tail } from './transcript.ts';
+import { isMidTurn, isPrompt, lastPrompt, tail } from './transcript.ts';
 import type { Settlement } from './types.ts';
 
 /**
@@ -58,12 +58,7 @@ export function answersIn(
   refs: RefScheme,
 ): { turn: string | null; answers: Answer[] } {
   const lines = tail(path);
-  let start = 0;
-  for (let i = lines.length - 1; i >= 0; i--)
-    if (isPrompt(lines[i] as Line)) {
-      start = i;
-      break;
-    }
+  const start = lastPrompt(lines);
   const asked = new Map<string, Item[]>();
   const refOfSlug = new Map<string, string>();
   const extraOf = new Map<string, Settlement>();

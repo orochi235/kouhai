@@ -33,6 +33,14 @@ const result = (id: string, text: string) => ({
 });
 
 describe('answersIn', () => {
+  it("reads the first line of a turn whose prompt is past the transcript's tail", () => {
+    const path = file([say('Yes. [q-1]'), say('No. [q-2]')]);
+    expect(answersIn(path, new RefScheme()).answers).toMatchObject([
+      { ref: 'q-1', note: 'Yes.' },
+      { ref: 'q-2', note: 'No.' },
+    ]);
+  });
+
   it('cuts each answer from the paragraphs ending with its citation', () => {
     const path = file([
       prompt('two questions'),
