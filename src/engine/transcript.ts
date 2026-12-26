@@ -29,6 +29,16 @@ export function linesFrom(path: string, offset: number): { lines: Line[]; end: n
   return { lines: parseLines(lines), end };
 }
 
+/** The text of a message part's content, whether a string or a list of strings and text blocks. */
+export const textOf = (c: unknown): string =>
+  typeof c === 'string'
+    ? c
+    : Array.isArray(c)
+      ? (c as unknown[])
+          .map((t) => (typeof t === 'string' ? t : String((t as { text?: unknown }).text ?? '')))
+          .join('\n')
+      : '';
+
 export const isPrompt = (l: Line) =>
   l.type === 'user' && l.origin?.kind === 'human' && typeof l.message?.content === 'string';
 
@@ -126,12 +136,7 @@ export function filedRefs(path: string, refs = new RefScheme()): string[] {
     if (!Array.isArray(content)) continue;
     for (const c of content as { type?: string; content?: unknown }[]) {
       if (c.type !== 'tool_result') continue;
-      const body =
-        typeof c.content === 'string'
-          ? c.content
-          : Array.isArray(c.content)
-            ? (c.content as { text?: unknown }[]).map((t) => String(t.text ?? '')).join('\n')
-            : '';
+      const body = textOf(c.content);
       if (!isFiled(body)) continue;
       for (const m of body.matchAll(line)) found.add(m[1] as string);
     }

@@ -1,7 +1,7 @@
 // The answers a turn gave in chat, found by the id or slug each one ends with.
 import { isFiled, ownTool, turnIn } from './names.ts';
 import type { RefScheme } from './refs.ts';
-import { isMidTurn, isPrompt, lastPrompt, tail } from './transcript.ts';
+import { isMidTurn, isPrompt, lastPrompt, tail, textOf } from './transcript.ts';
 import type { Settlement } from './types.ts';
 
 /**
@@ -36,15 +36,6 @@ type Block = {
 };
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
-
-const textOf = (c: unknown) =>
-  typeof c === 'string'
-    ? c
-    : Array.isArray(c)
-      ? (c as unknown[])
-          .map((t) => (typeof t === 'string' ? t : String((t as { text?: unknown }).text ?? '')))
-          .join('\n')
-      : '';
 
 /**
  * What the chat in the transcript's last turn answered, and the turn id kouhai gave it. An
