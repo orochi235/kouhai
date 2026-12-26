@@ -1,6 +1,7 @@
 // A stdio MCP server with no dependencies: newline-delimited JSON-RPC, the methods Claude Code calls.
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import pkg from '../../package.json' with { type: 'json' };
 import { contextOf } from '../engine/context.ts';
 import { FILED } from '../engine/names.ts';
 import { apiBase } from '../engine/paths.ts';
@@ -22,8 +23,6 @@ import {
 import { itemText, markShown } from './cite.ts';
 import { RULE } from './hooks.ts';
 import { ALL_OUTCOMES, TOOLS } from './tools.ts';
-
-const VERSION = '0.4.0';
 
 const INSTRUCTIONS =
   'kouhai is the ledger of what you owe the user, read later away from this chat; answer in chat ' +
@@ -233,7 +232,7 @@ export function handle(store: Store, fallback: Context, msg: Rpc): object | null
       return reply({
         protocolVersion: msg.params?.protocolVersion ?? '2025-06-18',
         capabilities: { tools: { listChanged: true } },
-        serverInfo: { name: 'kouhai', version: VERSION },
+        serverInfo: { name: 'kouhai', version: pkg.version },
         instructions: instructions(store),
       });
     case 'ping':
