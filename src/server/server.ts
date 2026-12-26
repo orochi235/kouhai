@@ -5,6 +5,7 @@ import { extname } from 'node:path';
 import type { Route } from '../adapters/adapter.ts';
 import { drain } from '../adapters/drain.ts';
 import { staleCites } from '../engine/git.ts';
+import { linkedPaths, localPath } from '../engine/links.ts';
 import { port } from '../engine/paths.ts';
 import { repos } from '../engine/repos.ts';
 import { Store } from '../engine/store.ts';
@@ -39,13 +40,14 @@ export class HttpError extends Error {
 
 /**
  * A local path the page may open: absolute, linked from the item's own note, and present on disk.
- * A `:line` suffix is dropped. Anything else is refused, so the page can't open arbitrary files.
+ * A `:line` suffix or fragment is dropped. Anything else is refused, so the page can't open
+ * arbitrary files.
  */
 export function notePath(note: string | null, raw: unknown): string | null {
   if (!note || typeof raw !== 'string') return null;
-  const path = decodeURI(raw.replace(/^file:\/\//, '')).replace(/:\d+(:\d+)?$/, '');
-  if (!path.startsWith('/') || path.includes('/../')) return null;
-  if (!note.includes(path)) return null;
+  const path = localPath(raw);
+  if (!path || path.split('/').includes('..')) return null;
+  if (!linkedPaths(note).includes(path)) return null;
   return existsSync(path) ? path : null;
 }
 
@@ -60,12 +62,12 @@ export const IMAGE_TYPES: Record<string, string> = {
 
 /** An image the page may show for an item: one it attached as a file or render, or its note links. */
 export function itemImage(q: Item, raw: unknown): string | null {
-  if (typeof raw !== 'string' || !IMAGE_TYPES[extname(raw).toLowerCase()]) return null;
+  if (typeof raw !== 'string') return null;
   const attached = q.attachments.some(
     (a) => a.ref === raw && (a.kind === 'file' || a.kind === 'transom'),
   );
-  if (attached) return existsSync(raw) ? raw : null;
-  return notePath(q.note, raw);
+  const path = attached ? raw : notePath(q.note, raw);
+  return path && IMAGE_TYPES[extname(path).toLowerCase()] && existsSync(path) ? path : null;
 }
 
 /** `GET /api/image?id=&path=`: the image's bytes, sandboxed so an SVG can't run as a page here. */
