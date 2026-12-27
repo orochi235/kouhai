@@ -1,12 +1,5 @@
 # kouhai — open work
 
-- **(P1) [agent] Asking a command for help runs it.** `src/cli.ts` reads `--help` only as the first word, so `kouhai prune
-  --help` deletes archived items, `kouhai daemon --help` starts a daemon, `kouhai open --help` opens the browser, and
-  `kouhai read --help`, `ls --help`, and `show --help` answer with an error. Only `ls` refuses a flag it doesn't know:
-  `kouhai prune --dry` deletes. Rules: `~/.claude/CLI.md` (asked for 2026-12-27).
-  Closes when a test runs every command with `--help`, `-h`, and a made-up flag over a scratch `KOUHAI_HOME`, the first two
-  print that command's usage and exit 0, the last is refused, and none of them touches the ledger.
-
 - **(P1) Drain each project's queue regularly and automatically.** Owed items pile up past what any
   session sees: the session-start hook shows six, and on 2026-12-12 weasel had 45 owed (most of them
   weeks old, for things since finished, deleted, or moved to another repo) and 174 settled but unread.

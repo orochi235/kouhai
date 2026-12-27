@@ -15,32 +15,14 @@ import {
 } from './capture/hooks.ts';
 import { respond, serve } from './capture/mcp.ts';
 import { spendHook, subagentSpendHook } from './capture/spend.ts';
+import { COMMANDS, helpFor, USAGE } from './commands.ts';
 import { costTable } from './cost-table.ts';
 import { timeFor } from './engine/order.ts';
-import { ARCHIVE_TTL_MS, port } from './engine/paths.ts';
+import { port } from './engine/paths.ts';
 import { nameOf } from './engine/slug.ts';
 import { Store } from './engine/store.ts';
 import { FILTERS, type Filter, type Item, KINDS, type Kind, type Order } from './engine/types.ts';
 import { runDaemon } from './server/server.ts';
-
-const USAGE = `kouhai: a ledger of what Claude sessions owe you
-
-  kouhai ls [${FILTERS.join('|')}] [questions|tasks] [--tag <tag>]
-                                     list items (default: unread; at most 500 unless --all)
-  kouhai show <id>                  print one item and how it was settled
-  kouhai read <id>...               mark settled items read
-  kouhai misfile <id> [why]         mark an item as filed by mistake (--undo to reverse)
-  kouhai tag <id> <tag>             put one of your tags on an item (--undo to take it off)
-  kouhai tags                       list your tags and how many items carry each
-  kouhai open [q-id]                open the inbox page
-  kouhai cost [days] [--repo <name>] each day's token use and kouhai's share (default: 14 days)
-  kouhai prune                      delete items archived over ${ARCHIVE_TTL_MS / 86_400_000} days ago
-
-  kouhai daemon                     serve the inbox page on :${port()}
-  kouhai mcp                        the MCP server Claude Code starts (a relay)
-  kouhai mcp-call                   answer one MCP request from stdin, for the relay
-  kouhai aside                      file a side question the mod answered (JSON on stdin)
-  kouhai hook prompt|stop|subagent-stop|session-start|session-end  the hooks Claude Code runs`;
 
 /** Counting a turn's cost must never stop the rest of the hook from running. */
 function meterSafely(fn: () => unknown) {
@@ -86,6 +68,10 @@ function routesOrNull(): Route[] | null {
 
 async function main(argv: string[]) {
   const [cmd, ...rest] = argv;
+  if (Object.hasOwn(COMMANDS, cmd ?? '')) {
+    const help = helpFor(cmd, rest);
+    if (help) return console.log(help);
+  }
   switch (cmd) {
     case 'daemon':
       return runDaemon(
@@ -151,8 +137,6 @@ async function main(argv: string[]) {
       const repo = atRepo >= 0 ? rest.splice(atRepo, 2)[1] : undefined;
       const atAll = rest.indexOf('--all');
       if (atAll >= 0) rest.splice(atAll, 1);
-      const unknown = rest.find((a) => a.startsWith('-'));
-      if (unknown) throw new Error(`ls takes no ${unknown}`);
       const plural: Record<string, Kind> = { questions: 'question', tasks: 'task' };
       const kinds = rest
         .map((a) => plural[a] ?? a)
@@ -237,8 +221,9 @@ async function main(argv: string[]) {
       return;
     }
     default:
-      console.log(USAGE);
-      if (cmd && cmd !== 'help' && cmd !== '--help') process.exitCode = 1;
+      if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') return console.log(USAGE);
+      console.error(`kouhai: no command ${cmd}\n\n${USAGE}`);
+      process.exitCode = 1;
   }
 }
 
