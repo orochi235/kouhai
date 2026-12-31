@@ -312,9 +312,9 @@ function Inbox() {
       <style>{`${repoSheet(listing?.repos ?? [], glyphs)}\n${tagSheet(listing?.tags ?? [])}`}</style>
       <Panes
         panes={[
-          { id: 'sidebar', node: sidebar, share: 0.17, min: 180 },
-          { id: 'list', node: list, share: 0.3, min: 260 },
-          { id: 'reader', node: reader, min: 360 },
+          { id: 'sidebar', title: 'Filters', node: sidebar, share: 0.17, min: 180 },
+          { id: 'list', title: 'Messages', node: list, share: 0.3, min: 260 },
+          { id: 'reader', title: 'Reader', node: reader, min: 360 },
         ]}
       />
       <ShortcutSheet open={sheet} onOpenChange={setSheet} tools={null} />
