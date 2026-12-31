@@ -1,6 +1,7 @@
 // The answers a turn gave in chat, found by the id or slug each one ends with.
+import { isFiled, ownTool, turnIn } from './names.ts';
 import type { RefScheme } from './refs.ts';
-import { isMidTurn, isPrompt, type Line, tail } from './transcript.ts';
+import { isMidTurn, isPrompt, lastPrompt, tail, textOf } from './transcript.ts';
 import type { Settlement } from './types.ts';
 
 /**
@@ -34,18 +35,7 @@ type Block = {
   content?: unknown;
 };
 
-const isTake = (name = '') => /(?:kouhai|dixeram).*__take$/.test(name);
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
-const TURN = /kouhai, turn "(turn-[0-9a-f]+)"/;
-
-const textOf = (c: unknown) =>
-  typeof c === 'string'
-    ? c
-    : Array.isArray(c)
-      ? (c as unknown[])
-          .map((t) => (typeof t === 'string' ? t : String((t as { text?: unknown }).text ?? '')))
-          .join('\n')
-      : '';
 
 /**
  * What the chat in the transcript's last turn answered, and the turn id kouhai gave it. An
@@ -59,12 +49,7 @@ export function answersIn(
   refs: RefScheme,
 ): { turn: string | null; answers: Answer[] } {
   const lines = tail(path);
-  let start = 0;
-  for (let i = lines.length - 1; i >= 0; i--)
-    if (isPrompt(lines[i] as Line)) {
-      start = i;
-      break;
-    }
+  const start = lastPrompt(lines);
   const asked = new Map<string, Item[]>();
   const refOfSlug = new Map<string, string>();
   const extraOf = new Map<string, Settlement>();
@@ -76,20 +61,19 @@ export function answersIn(
     if (isPrompt(l)) heard = String(l.message?.content ?? '');
     if (isMidTurn(l)) heard = String(l.attachment?.prompt ?? '');
     if (i >= start && l.attachment?.type === 'hook_additional_context') {
-      const m = TURN.exec(textOf([l.attachment.content].flat()));
-      if (m) turn = m[1] as string;
+      turn = turnIn(textOf([l.attachment.content].flat())) ?? turn;
     }
     const content = (l.message?.content ?? []) as Block[];
     if (!Array.isArray(content)) return;
     for (const b of content) {
-      if (l.type === 'assistant' && b.type === 'tool_use' && b.id && isTake(b.name))
+      if (l.type === 'assistant' && b.type === 'tool_use' && b.id && ownTool(b.name) === 'take')
         asked.set(b.id, b.input?.items ?? []);
       if (l.type === 'assistant' && b.type === 'text' && b.text && i > start)
         texts.push({ text: b.text, heard });
       if (l.type !== 'user' || b.type !== 'tool_result' || !b.tool_use_id) continue;
       const items = asked.get(b.tool_use_id);
       const body = textOf(b.content);
-      if (!items || !/^Filed in the (?:kouhai|dixeram) ledger:/.test(body)) continue;
+      if (!items || !isFiled(body)) continue;
       body
         .split('\n')
         .slice(1)

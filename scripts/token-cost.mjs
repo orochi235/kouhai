@@ -3,7 +3,8 @@
 // injections, its tool calls and their results) and how many times every later API call re-reads
 // them. Measured the way the Stop hook measures each turn (`src/engine/meter.ts`).
 // Usage: scripts/token-cost.mjs <transcript.jsonl>... [--fixed <chars>]
-import { linesFrom, meter, tokensOf, weighed } from '../src/engine/meter.ts';
+import { meter, tokensOf, weighed } from '../src/engine/meter.ts';
+import { linesFrom } from '../src/engine/transcript.ts';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--fixed');

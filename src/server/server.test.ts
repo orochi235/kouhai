@@ -69,6 +69,20 @@ describe('daemon', () => {
     expect((await get(linked as string)).headers.get('content-type')).toBe('image/svg+xml');
     expect((await get(other as string)).status).toBe(404);
     expect((await get('/etc/passwd')).status).toBe(404);
+    expect((await get(join(dir, '100%.png'))).status).toBe(404);
+  });
+
+  it('serves no linked file as an image unless it is one', async () => {
+    const { s, base } = await up();
+    const dir = mkdtempSync(join(tmpdir(), 'kouhai-'));
+    const text = join(dir, 'a.txt');
+    writeFileSync(text, 'words');
+    s.take([{ kind: 'question', text: 'why?' }], null, ctx);
+    s.settle('q-1', 'answered', `see [a](${text})`);
+    for (const p of [text, `${text}#.png`]) {
+      const res = await fetch(`${base}/api/image?id=q-1&path=${encodeURIComponent(p)}`);
+      expect(res.status).toBe(404);
+    }
   });
 
   it('lists in the order asked for, and rejects an unknown order', async () => {
@@ -92,6 +106,47 @@ describe('notePath', () => {
     expect(notePath(note, '/etc/passwd')).toBeNull();
     expect(notePath(`[x](/nope/missing.ts)`, '/nope/missing.ts')).toBeNull();
     expect(notePath(note, 'relative/path.ts')).toBeNull();
+  });
+
+  const dir = mkdtempSync(join(tmpdir(), 'kouhai-'));
+  const make = (name: string) => {
+    const path = join(dir, name);
+    writeFileSync(path, '');
+    return path;
+  };
+
+  it('opens a link however it is written: encoded, in angle brackets, or with parentheses', () => {
+    const spaced = make('my notes.md');
+    const encoded = spaced.replaceAll(' ', '%20');
+    expect(notePath(`[n](${encoded})`, encoded)).toBe(spaced);
+    expect(notePath(`[n](${encoded}:4)`, `file://${encoded}:4`)).toBe(spaced);
+    expect(notePath(`[n](<${spaced}>)`, encoded)).toBe(spaced);
+    const parens = make('page (1).md').replaceAll(' ', '%20');
+    expect(notePath(`[n](${parens})`, parens)).toBe(join(dir, 'page (1).md'));
+    const percent = make('100%.md');
+    expect(notePath(`[n](${percent})`, percent)).toBe(percent);
+  });
+
+  it('refuses a path the note only mentions', () => {
+    const path = make('plain.md');
+    expect(notePath(`I read ${path} first.`, path)).toBeNull();
+    expect(notePath(`Write it as \`[x](${path})\`.`, path)).toBeNull();
+    // Part of a linked path is not itself linked.
+    expect(notePath(`[x](${path})`, dir)).toBeNull();
+    expect(notePath(`[x](${path}.bak)`, path)).toBeNull();
+  });
+
+  it('refuses to climb out of a linked path, encoded or not, even when the note links it so', () => {
+    const path = make('base.md');
+    for (const up of ['..', '%2e%2e', '%2E.']) {
+      const climb = `${dir}/${up}`;
+      expect(notePath(`[x](${path})`, `${path}/${up}/${up}`)).toBeNull();
+      expect(notePath(`[x](${climb}/${dir.split('/').pop()}/base.md)`, path)).toBeNull();
+      expect(notePath(`[x](${climb})`, climb)).toBeNull();
+      expect(notePath(`[x](${dir}%2F${up}%2F)`, `${dir}%2F${up}%2F`)).toBeNull();
+    }
+    const twice = `${dir}/%252e%252e/`;
+    expect(notePath(`[x](${dir}/../)`, twice)).toBeNull();
   });
 });
 

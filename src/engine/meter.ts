@@ -1,6 +1,6 @@
 // What a stretch of a transcript cost in tokens, and kouhai's share of it.
-import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
-import { isPrompt, type Line } from './transcript.ts';
+import { namesKouhai, ownTool } from './names.ts';
+import type { Line } from './transcript.ts';
 
 /** Where the API gives no count, a token is estimated at 4 characters. */
 export const tokensOf = (chars: number) => chars / 4;
@@ -85,8 +85,6 @@ type Block = {
 };
 type Message = { id?: string; model?: string; content?: unknown; usage?: Usage };
 
-const ours = (s: string) => /kouhai|dixeram/.test(s);
-
 /**
  * Meters `lines`. `live` is the kouhai tokens already in context where they begin, and `fixed`
  * what kouhai adds to every request. Lines before `from` only move `live`: they were paid for
@@ -126,7 +124,7 @@ export function meter(
     const a = d.attachment;
     if (a?.type === 'hook_additional_context')
       for (const c of [a.content].flat())
-        if (typeof c === 'string' && ours(c.slice(0, 8))) add(tokensOf(c.length));
+        if (typeof c === 'string' && namesKouhai(c.slice(0, 8))) add(tokensOf(c.length));
     const m = d.message as Message | undefined;
     for (const b of (Array.isArray(m?.content) ? m.content : []) as Block[]) {
       if (b.type === 'tool_use' && m?.id) {
@@ -134,7 +132,7 @@ export function meter(
         names.push(b.name ?? '');
         tools.set(m.id, names);
       }
-      if (b.type === 'tool_use' && b.id && ours(b.name ?? '')) {
+      if (b.type === 'tool_use' && b.id && ownTool(b.name) != null) {
         mine.add(b.id);
         const tok = tokensOf(JSON.stringify(b.input).length + (b.name ?? '').length);
         add(tok);
@@ -162,50 +160,10 @@ export function meter(
   });
   for (let i = 0; i + 1 < calls.length; i++) {
     const names = tools.get(calls[i]?.[0] ?? '') ?? [];
-    if (names.length && names.every(ours)) {
+    if (names.length && names.every((n) => ownTool(n) != null)) {
       s.trips++;
       s.tripRead += calls[i + 1]?.[1] ?? 0;
     }
   }
   return { spend: s, live };
-}
-
-/** The index of the last prompt the user typed, or 0. */
-export function lastPrompt(lines: Line[]): number {
-  for (let i = lines.length - 1; i >= 0; i--) if (isPrompt(lines[i] as Line)) return i;
-  return 0;
-}
-
-/**
- * The whole lines of a transcript from byte `offset`, and the offset after the last of them. A
- * file shorter than `offset` was replaced, so it is read from the start.
- */
-export function linesFrom(path: string, offset: number): { lines: Line[]; end: number } {
-  let fd: number;
-  try {
-    fd = openSync(path, 'r');
-  } catch {
-    return { lines: [], end: offset };
-  }
-  try {
-    const size = fstatSync(fd).size;
-    const start = size < offset ? 0 : offset;
-    const buf = Buffer.alloc(size - start);
-    readSync(fd, buf, 0, buf.length, start);
-    const whole = buf.lastIndexOf(0x0a) + 1;
-    const lines = buf
-      .subarray(0, whole)
-      .toString('utf8')
-      .split('\n')
-      .flatMap((l) => {
-        try {
-          return l ? [JSON.parse(l) as Line] : [];
-        } catch {
-          return [];
-        }
-      });
-    return { lines, end: start + whole };
-  } finally {
-    closeSync(fd);
-  }
 }
