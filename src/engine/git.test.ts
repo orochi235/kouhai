@@ -12,6 +12,11 @@ describe('citesIn', () => {
       '[url](file:///r/README.md), [elsewhere](/x/y.ts), and [web](https://e.com/a).';
     expect(citesIn(note, '/r')).toEqual(['src/store.ts', 'README.md']);
   });
+
+  it('tracks a link whatever its path holds', () => {
+    const note = '[a](/r/my%20notes.md), [b](/r/(shop)/page.tsx), and [c](/r/100%.md)';
+    expect(citesIn(note, '/r')).toEqual(['my notes.md', '(shop)/page.tsx', '100%.md']);
+  });
 });
 
 describe('changedSince', () => {

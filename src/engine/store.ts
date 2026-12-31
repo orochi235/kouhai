@@ -1,18 +1,29 @@
-import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { Costs } from './costs.ts';
 import { dropEnclosures, keep, keepNote } from './enclosures.ts';
 import { citesIn, headOf } from './git.ts';
-import { ORDER_BY } from './order.ts';
 import { Outbox } from './outbox.ts';
 import { ARCHIVE_TTL_MS, dbPath, SESSION_IDLE_MS, TURN_TTL_MS } from './paths.ts';
-import { RefScheme, requireRefFormat } from './refs.ts';
-import { type Row, toItem, WHERE } from './rows.ts';
+import { RefScheme } from './refs.ts';
+import type { Row } from './rows.ts';
 import { migrate, REVISION } from './schema.ts';
-import { slugOf, slugRef } from './slug.ts';
-import { HAS_TAG, ITEM_COLUMNS, Tags } from './tags.ts';
+import { slugOf } from './slug.ts';
+import { advance, chased, chaseOnce } from './store/cursors.ts';
+import { archiveEnded, flag, misfile, pin, readAll } from './store/flags.ts';
+import {
+  counts,
+  idFor,
+  itemAt,
+  listItems,
+  misfiles,
+  type Query,
+  settledSince,
+} from './store/reading.ts';
+import { readSettings, writeSetting } from './store/settings.ts';
+import { addTurn, heard, lastTurnAt, turnAt } from './store/turns.ts';
+import { Tags } from './tags.ts';
 import {
   type Attachment,
   type Context,
@@ -20,29 +31,13 @@ import {
   type Filter,
   type Item,
   type Kind,
-  ORDERS,
-  type Order,
   OUTCOMES,
   type Outcome,
-  SETTINGS,
   type Settings,
   type Settlement,
   type Turn,
   type Via,
 } from './types.ts';
-
-const PROMPT_CAP = 4000;
-
-/** Settings that need more than a type check, each validating and returning the value it stores. */
-const CHECKS: Partial<Record<keyof Settings, (v: unknown) => unknown>> = {
-  refs: requireRefFormat,
-  order: requireOrder,
-};
-
-function requireOrder(v: unknown): Order {
-  if (!ORDERS.includes(v as Order)) throw new Error(`order is one of ${ORDERS.join(', ')}`);
-  return v as Order;
-}
 
 export class Store {
   db: DatabaseSync;
@@ -67,8 +62,6 @@ export class Store {
     this.refs = new RefScheme(this.settings().refs);
   }
 
-  private toItem = (r: Row) => toItem(r, this.refs);
-
   /** Runs `fn` in one transaction, so an item and its outbox event are written together or not at all. */
   private atomically<T>(fn: () => T): T {
     // Inside a caller's transaction (`advance` files /btw items in one), its commit covers this.
@@ -82,16 +75,6 @@ export class Store {
       this.db.exec('ROLLBACK');
       throw err;
     }
-  }
-
-  /** The id a ref names: `q-17`, `17`, `#cost-of-slugs`, or `cost-of-slugs`. */
-  private idFor(ref: string | number): number | null {
-    const id = this.refs.idOf(ref);
-    if (id != null || typeof ref === 'number') return id;
-    const slug = slugRef(ref);
-    if (!slug) return null;
-    const r = this.db.prepare('SELECT id FROM items WHERE slug = ?').get(slug) as Row | undefined;
-    return r ? Number(r.id) : null;
   }
 
   /** `slug` as given, or with `-2`, `-3`… when another item already holds it. */
@@ -110,45 +93,11 @@ export class Store {
   }
 
   addTurn(ctx: Context, prompt: string): Turn {
-    const turn: Turn = {
-      ...ctx,
-      id: `turn-${randomBytes(4).toString('hex')}`,
-      prompt: prompt.slice(0, PROMPT_CAP),
-      at: this.now(),
-    };
-    this.db
-      .prepare(
-        'INSERT INTO turns (id, session, harness, cwd, root, repo, transcript, prompt, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      )
-      .run(
-        turn.id,
-        turn.session,
-        turn.harness,
-        turn.cwd,
-        turn.root,
-        turn.repo,
-        turn.transcript,
-        turn.prompt,
-        turn.at,
-      );
-    return turn;
+    return addTurn(this.db, this.now(), ctx, prompt);
   }
 
   turn(id: string): Turn | null {
-    const r = this.db.prepare('SELECT * FROM turns WHERE id = ?').get(id) as Row | undefined;
-    if (!r) return null;
-    const s = (k: string) => (r[k] == null ? null : String(r[k]));
-    return {
-      id: String(r.id),
-      session: s('session'),
-      harness: s('harness'),
-      cwd: s('cwd'),
-      root: s('root'),
-      repo: s('repo'),
-      transcript: s('transcript'),
-      prompt: String(r.prompt),
-      at: Number(r.at),
-    };
+    return turnAt(this.db, id);
   }
 
   /**
@@ -257,26 +206,12 @@ export class Store {
 
   /** The ledger's settings: each stored value, else its default. */
   settings(): Settings {
-    const out: Record<string, unknown> = { ...SETTINGS };
-    const rows = this.db.prepare('SELECT key, value FROM settings').all() as {
-      key: string;
-      value: string;
-    }[];
-    for (const r of rows) if (Object.hasOwn(SETTINGS, r.key)) out[r.key] = JSON.parse(r.value);
-    return out as Settings;
+    return readSettings(this.db);
   }
 
   /** Stores one setting. Throws on a name it doesn't keep or a value of the wrong type. */
   setSetting(key: string, value: unknown): Settings {
-    if (!Object.hasOwn(SETTINGS, key)) throw new Error(`no setting ${key}`);
-    const want = typeof SETTINGS[key as keyof Settings];
-    if (typeof value !== want) throw new Error(`${key} is a ${want}`);
-    const stored = CHECKS[key as keyof Settings]?.(value) ?? value;
-    this.db
-      .prepare(
-        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-      )
-      .run(key, JSON.stringify(stored));
+    writeSetting(this.db, key, value);
     const settings = this.settings();
     this.refs = new RefScheme(settings.refs);
     return settings;
@@ -293,218 +228,89 @@ export class Store {
   }
 
   get(ref: string | number): Item | null {
-    const id = this.idFor(ref);
-    if (id == null) return null;
-    const r = this.db.prepare(`SELECT ${ITEM_COLUMNS} FROM items WHERE id = ?`).get(id) as
-      | Row
-      | undefined;
-    return r ? this.toItem(r) : null;
+    return itemAt(this.db, this.refs, ref);
   }
 
-  list(
-    filter: Filter = 'inbox',
-    opts: {
-      repo?: string;
-      text?: string;
-      session?: string;
-      kind?: Kind;
-      tag?: string;
-      /** Defaults to the `order` setting. */
-      order?: Order;
-      /** Most rows to return (default 500); -1 returns every row. */
-      limit?: number;
-    } = {},
-  ) {
-    const where = [WHERE[filter]];
-    const args: string[] = [];
-    if (opts.kind) {
-      where.push('kind = ?');
-      args.push(opts.kind);
-    }
-    if (opts.tag) {
-      where.push(HAS_TAG);
-      args.push(opts.tag);
-    }
-    if (opts.repo) {
-      where.push('repo = ?');
-      args.push(opts.repo);
-    }
-    if (opts.session) {
-      where.push('session = ?');
-      args.push(opts.session);
-    }
-    if (opts.text) {
-      where.push('(text LIKE ? OR note LIKE ?)');
-      args.push(`%${opts.text}%`, `%${opts.text}%`);
-    }
-    const rows = this.db
-      .prepare(
-        `SELECT ${ITEM_COLUMNS} FROM items WHERE ${where.join(' AND ')} ORDER BY ${ORDER_BY[opts.order ?? this.settings().order]} LIMIT ${opts.limit ?? 500}`,
-      )
-      .all(...args) as Row[];
-    return rows.map(this.toItem);
+  /** Items under a filter, in the `order` setting's order unless given one. */
+  list(filter: Filter = 'inbox', opts: Query = {}): Item[] {
+    return listItems(this.db, this.refs, filter, {
+      ...opts,
+      order: opts.order ?? this.settings().order,
+    });
   }
 
-  private flag(ref: string | number, column: 'read_at' | 'archived_at', on: boolean) {
-    const id = this.idFor(ref);
+  /** Runs `change` on the item a ref names, and returns the item after it, or null for no item. */
+  private change(ref: string | number, change: (id: number, at: number) => void): Item | null {
+    const id = idFor(this.db, this.refs, ref);
     if (id == null) return null;
-    const at = this.now();
-    this.db
-      .prepare(`UPDATE items SET ${column} = ?, updated_at = ? WHERE id = ?`)
-      .run(on ? at : null, at, id);
+    change(id, this.now());
     return this.get(id);
   }
 
   setRead(ref: string | number, read = true) {
-    return this.flag(ref, 'read_at', read);
+    return this.change(ref, (id, at) => flag(this.db, id, at, 'read_at', read));
   }
 
   setArchived(ref: string | number, archived = true) {
-    return this.flag(ref, 'archived_at', archived);
+    return this.change(ref, (id, at) => flag(this.db, id, at, 'archived_at', archived));
   }
 
   setPinned(ref: string | number, pinned = true) {
-    const id = this.idFor(ref);
-    if (id == null) return null;
-    this.db
-      .prepare('UPDATE items SET pinned = ?, updated_at = ? WHERE id = ?')
-      .run(pinned ? 1 : 0, this.now(), id);
-    return this.get(id);
+    return this.change(ref, (id, at) => pin(this.db, id, at, pinned));
   }
 
-  /**
-   * Marks an item as one that should never have been filed, with the user's reason, and archives
-   * it; `false` undoes both. Recent misfiles teach later sessions what not to file.
-   */
+  /** Marks an item as filed by mistake, with the reason, and archives it; `false` undoes both. */
   setMisfiled(ref: string | number, misfiled = true, why: string | null = null) {
-    const id = this.idFor(ref);
-    if (id == null) return null;
-    const at = this.now();
-    this.db
-      .prepare(
-        'UPDATE items SET misfiled_at = ?, misfiled_why = ?, archived_at = ?, updated_at = ? WHERE id = ?',
-      )
-      .run(
-        misfiled ? at : null,
-        misfiled ? why?.trim() || null : null,
-        misfiled ? at : null,
-        at,
-        id,
-      );
-    return this.get(id);
+    return this.change(ref, (id, at) => misfile(this.db, id, at, misfiled, why));
   }
 
   /** The latest misfiles, newest first, for the filing instructions. */
   misfiles(limit = 10): Item[] {
-    const rows = this.db
-      .prepare(
-        `SELECT ${ITEM_COLUMNS} FROM items WHERE misfiled_at IS NOT NULL ORDER BY misfiled_at DESC LIMIT ?`,
-      )
-      .all(limit) as Row[];
-    return rows.map(this.toItem);
+    return misfiles(this.db, this.refs, limit);
   }
 
   /** Marks every unread item read; returns their refs, so the page can mark them unread again. */
   readAll(): string[] {
-    const at = this.now();
-    const rows = this.db
-      .prepare(
-        `UPDATE items SET read_at = ?, updated_at = ? WHERE ${WHERE.unread} RETURNING id, kind`,
-      )
-      .all(at, at) as Row[];
-    return rows.map((r) => this.refs.refOf(r.kind as Kind, Number(r.id)));
+    return readAll(this.db, this.refs, this.now());
   }
 
   /** When this session's latest turn began, or null for a session with no turns yet. */
   lastTurnAt(session: string): number | null {
-    const r = this.db.prepare('SELECT MAX(at) AS at FROM turns WHERE session = ?').get(session) as
-      | Row
-      | undefined;
-    return r?.at == null ? null : Number(r.at);
+    return lastTurnAt(this.db, session);
   }
 
   /** Items in a session settled since `since`, read or not, archived or not. */
   settledSince(session: string, since: number): Item[] {
-    const rows = this.db
-      .prepare(
-        `SELECT ${ITEM_COLUMNS} FROM items WHERE session = ? AND outcome IS NOT NULL AND settled_at >= ? ORDER BY id`,
-      )
-      .all(session, since) as Row[];
-    return rows.map(this.toItem);
+    return settledSince(this.db, this.refs, session, since);
   }
 
-  /**
-   * Archives what a finished session settled as `session` scope, unread or not; with no session,
-   * every such item whose session has had no turn for `idleMs`, for sessions that ended unseen.
-   */
+  /** Archives the `session`-scope items of a finished session, or of every one idle for `idleMs`. */
   archiveEnded(session: string | null, idleMs = SESSION_IDLE_MS): string[] {
-    const at = this.now();
-    const where = session
-      ? 'session = ?'
-      : 'session IS NOT NULL AND COALESCE((SELECT MAX(t.at) FROM turns t WHERE t.session = items.session), settled_at) < ?';
-    const rows = this.db
-      .prepare(
-        `UPDATE items SET archived_at = ?, updated_at = ? WHERE scope = 'session' AND outcome IS NOT NULL
-         AND archived_at IS NULL AND pinned = 0 AND ${where} RETURNING id, kind`,
-      )
-      .all(at, at, session ?? at - idleMs) as Row[];
-    return rows.map((r) => this.refs.refOf(r.kind as Kind, Number(r.id)));
+    return archiveEnded(this.db, this.refs, this.now(), session, idleMs);
   }
 
   /** Whether this session opened a turn for a prompt, so its message reached the filing rule. */
   heard(session: string, prompt: string): boolean {
-    return Boolean(
-      this.db
-        .prepare('SELECT 1 FROM turns WHERE session = ? AND prompt = ?')
-        .get(session, prompt.slice(0, PROMPT_CAP)),
-    );
+    return heard(this.db, session, prompt);
   }
 
-  /**
-   * Runs `step` with the cursor stored under `key` (null the first time) inside a write lock, and
-   * stores what it returns, so two processes reading the same source never both take a stretch.
-   */
+  /** Runs `step` from the cursor stored under `key`; see `advance` in `store/cursors.ts`. */
   advance<T>(key: string, step: (at: number | null) => { at: number; out: T }): T {
-    this.db.exec('BEGIN IMMEDIATE');
-    try {
-      const r = this.db.prepare('SELECT n FROM cursors WHERE key = ?').get(key) as Row | undefined;
-      const { at, out } = step(r ? Number(r.n) : null);
-      this.db
-        .prepare(
-          'INSERT INTO cursors (key, n) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET n = excluded.n',
-        )
-        .run(key, at);
-      this.db.exec('COMMIT');
-      return out;
-    } catch (err) {
-      this.db.exec('ROLLBACK');
-      throw err;
-    }
+    return advance(this.db, key, step);
   }
 
   /** Whether a key was already chased, without marking it. */
   chased(key: string): boolean {
-    return Boolean(this.db.prepare('SELECT 1 FROM chased WHERE key = ?').get(key));
+    return chased(this.db, key);
   }
 
   /** Marks a key (a mid-turn message's id) as chased; false when it already was. */
   chaseOnce(key: string): boolean {
-    const { changes } = this.db
-      .prepare('INSERT OR IGNORE INTO chased (key, at) VALUES (?, ?)')
-      .run(key, this.now());
-    return Number(changes) > 0;
+    return chaseOnce(this.db, this.now(), key);
   }
 
   counts() {
-    const n = (w: string) =>
-      Number((this.db.prepare(`SELECT COUNT(*) AS n FROM items WHERE ${w}`).get() as Row).n);
-    return {
-      unread: n(WHERE.unread),
-      owed: n(WHERE.owed),
-      inbox: n(WHERE.inbox),
-      questions: n(`${WHERE.inbox} AND kind = 'question'`),
-      tasks: n(`${WHERE.inbox} AND kind = 'task'`),
-    };
+    return counts(this.db);
   }
 
   /** Changes whenever anything a viewer could see changes, so a page can poll it cheaply. */

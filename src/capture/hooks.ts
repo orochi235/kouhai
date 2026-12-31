@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { answersIn } from '../engine/answers.ts';
 import { contextOf } from '../engine/context.ts';
 import { detect } from '../engine/detect.ts';
+import { turnLabel } from '../engine/names.ts';
 import type { Store } from '../engine/store.ts';
 import { filedRefs, kouhaiTools, unledgeredMidTurn } from '../engine/transcript.ts';
 import { provisionalTitle, setAsked } from '../engine/triage.ts';
@@ -93,7 +94,7 @@ export function promptHook(store: Store, p: Payload, configDir?: string): HookOu
     hookSpecificOutput: {
       hookEventName: 'UserPromptSubmit',
       additionalContext:
-        `kouhai, turn "${turn.id}" (pass it to \`take\`). ` +
+        `${turnLabel(turn.id)} (pass it to \`take\`). ` +
         (forced
           ? 'The user marked this prompt with `??`: it asks at least one direct question, and they want it filed and answered in a note that stands on its own, even where the filing rule would skip it (a what-to-work-on-next question, say). '
           : '') +
